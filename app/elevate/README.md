@@ -1,59 +1,48 @@
 # Elevate：P780 临时 root 控制台
 
-> 2026-10-28 文档复核：只更正解释与证据范围，未新增设备实测；当前状态以 [STATUS](../../docs/STATUS.md) 为准，历史候选步骤不作为当前执行计划。
+> **v2.1（2026-12-07）**：重构为四标签工具（首页 / 功能 / 应用 / 终端），
+> 终端支持流式输出与中断，新增应用管理页。详见 [V2-DESIGN](V2-DESIGN.md)。
 
-**已实机验证**：点「获取 Root」→ 系统安装确认 → Play Protect「仍然安装」→ 安装成功 →
-状态变「已连接 · uid 0」→ 输入 `id` 得到 `uid=0(root) context=u:r:installd:s0`。
+已实机验证：点「获取 Root」→ 系统安装确认 → 状态变「已连接 · uid 0」→
+终端执行 `id` 得到 `uid=0(root) context=u:r:installd:s0`。
+
+## 界面
+
+| 首页 | 功能 | 应用 | 终端 |
+|---|---|---|---|
+| ![home](screenshots/home.png) | ![features](screenshots/features.png) | ![apps](screenshots/apps.png) | ![terminal](screenshots/terminal.png) |
+
+应用详情：
+
+![app detail](screenshots/app-detail.png)
 
 ## 用法
 
 1. 打开 Elevate，点「获取 Root」；
-2. 系统弹「要安装此应用吗？」→ 点「安装」；
-3. 如果 Play Protect 提示风险，点「仍然安装」；
-4. 约 5–10 秒后状态变「已连接 · uid 0」；
-5. 输入命令（`sh` 内建命令与脚本），点「执行」查看输出。
-
-上述受限 UID0 会话随重启消失，需重新触发；不具备已验证的永久 Root。**代码页修改针对页缓存；App/触发包与命令文件会写入 userdata。重启后的文件残留和清理结果应单独核实，不能承诺恢复出厂即可验证全部恢复。**
+2. 系统弹「要安装此应用吗？」→ 点「安装」；Play Protect 提示时点「仍然安装」；
+3. 状态变「已连接 · uid 0」后：
+   - **功能**：存储概览、清理缓存、清理临时文件、系统信息、会话诊断；
+   - **应用**：全量应用列表（名称/包名/数据大小），详情页可打开、跳系统设置、
+     卸载、清缓存、清数据；
+   - **终端**：命令输入、历史、快捷命令、流式输出、运行中可中断。
+4. 重启后补丁失效，需重新获取。
 
 ## 能力边界
 
 | 可以做 | 不可以做 |
 |---|---|
-| 以 uid 0 在已测 `/data` 路径读写（部分应用目录、`/data/app`、`/data/dalvik-cache`）；不代表任意文件 | 写 `/system`、`/vendor` |
-| 执行 `sh` 内建命令与脚本逻辑 | exec 其它系统二进制（`ls`/`cat`/`toybox`） |
-| 枚举已记录的 `/data/data` 目录项（不等于读取全部文件） | 关闭 SELinux、安装系统服务 |
-
-## 工作原理
-
-1. **写入载荷**：用 DirtyFrag（CVE-2026-43284）把 52 个 16 字节块写进
-   `/system/lib64/libc++.so` 的页缓存，劫持 `sentry` 入口，载荷落在零引用函数里；
-2. **触发**：安装内置的 13.5 KB dummy 包（`top.dcmqht.trigger`，无 launcher、无代码），
-   `installd` 处理安装时走 `libbase::LogMessage` → 命中钩子；
-3. **守护进程**：载荷在 `u:r:installd:s0`、uid 0 下 fork 出 `sh`，轮询 App 私有目录里的
-  命令文件，执行结果写回；
-4. **通道**：`files/p780_cmd`（命令）、`p780_seq`（提交标记）、`p780_out`（输出）、
-   `p780_beat`（心跳，用于判断存活）、`p780_lock`（一次性锁）。
-
-## 关键实现细节（踩过的坑）
-
-| 问题 | 原因 | 解法 |
-|---|---|---|
-| 安装弹窗不出现 | 广播接收器拉起 Activity 被 Android 11 后台启动限制拦截 | 改由前台 Activity 直接发 `ACTION_INSTALL_PACKAGE` |
-| 重启后显示已连接但命令超时 | `p780_state` 是磁盘文件，重启后残留 | 改用 5 秒心跳判断存活 |
-| 命令在 `/data/local/tmp` 无法创建 | 普通应用无该目录写权限 | 通道移到应用私有目录 |
-| 锁在重启后残留 | 锁放在 `/dev`/tmp | 锁移入应用目录，App 获取前清除 |
-| 命令被执行两次 | 锁用 `O_TRUNC` 而非 `O_EXCL` | 改 `O_CREAT\|O_EXCL` |
+| uid 0 在 `installd` 域读写 `/data`（所有 App 私有数据、APK、dalvik-cache） | 写 `/system`、`/vendor` |
+| 执行 `sh` 与 toybox（`ls`/`cp`/`rm`/`chmod`…） | 打开块设备、改 SELinux |
+| 流式终端（文件通道 + 增量刷新）与中断 | 真正 PTY（`vi`/`top` 不可用） |
 
 ## 构建
 
+源码在 `app/src/main/java/top/dcmqht/p780ipsec/`，`PatchData.java` 由发布版
+daemon stub 生成。构建脚本与步骤见 [V2-DESIGN](V2-DESIGN.md) 第五节。
+
 ```bash
-python build_elevate.py     # 约 54 KB，含图标、R、dex、native 与签名
+python build_elevate.py     # 需要本地 aapt2 / d8 / apksigner / NDK
 ```
 
-依赖：`aapt2`（资源与 R）、`javac --release 11`、`d8`、NDK clang、`zipalign`、`apksigner`。
-
-## 已知限制
-
-- Play Protect 会拦一次，需要手动点「仍然安装」（dummy 用自签名密钥）；
-- dummy 装一次后常驻（桌面无图标，可在设置里卸载）；
-- 每次重启需重新执行一次完整流程。
+> v2.1 的打包方式为“替换 classes.dex + 重签名”，不重新生成资源；
+> 具体命令见 V2-DESIGN。
