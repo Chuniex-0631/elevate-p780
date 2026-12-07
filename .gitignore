@@ -15,3 +15,10 @@ __pycache__/
 
 # Local maintenance reports
 /reports/
+
+# Local Android build outputs and signing material
+/app/elevate/build/
+/app/elevate/build-logs/
+/app/elevate/local.properties
+/app/elevate/**/*.jks
+/app/elevate/**/*.keystore

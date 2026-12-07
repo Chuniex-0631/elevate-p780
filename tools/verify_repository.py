@@ -5,7 +5,8 @@ import base64
 import hashlib
 import io
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+import posixpath
 import re
 import subprocess
 import urllib.parse
@@ -20,6 +21,10 @@ def tracked_paths(root):
 
 
 def check_sources(root, paths):
+    # Git paths use POSIX separators and case on every checkout, including Windows.
+    targets = set(paths)
+    for name in paths:
+        targets.update(parent.as_posix() for parent in PurePosixPath(name).parents)
     missing = []
     counts = dict(markdown_files=0, relative_path_links=0,
                   python_syntax_files=0, valid_json_files=0)
@@ -41,9 +46,10 @@ def check_sources(root, paths):
                 parsed = urllib.parse.urlsplit(url)
                 if parsed.scheme or parsed.netloc or not parsed.path:
                     continue
-                target = path.parent / urllib.parse.unquote(parsed.path)
+                decoded = urllib.parse.unquote(parsed.path)
+                target = posixpath.normpath(posixpath.join(posixpath.dirname(name), decoded))
                 counts['relative_path_links'] += 1
-                if not target.exists():
+                if target not in targets or not (root / target).exists():
                     missing.append(dict(source=name, target=parsed.path))
     if missing:
         raise ValueError('Missing local links: ' + json.dumps(missing, ensure_ascii=False))
@@ -57,11 +63,12 @@ def check_evidence(root):
     if not (len(raw) == manifest['zip']['bytes'] and hashlib.sha256(raw).hexdigest() == manifest['zip']['sha256']):
         raise ValueError("Evidence integrity mismatch: len(raw) == manifest['zip']['bytes'] and hashlib.sha256(raw).hexdigest() == manifest['zip']['sha256']")
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
-        if not z.testzip() is None:
-            raise ValueError('Evidence integrity mismatch: z.testzip() is None')
+        bad_entry = z.testzip()
+        if bad_entry is not None:
+            raise ValueError(f'Corrupt archive entry: {bad_entry}')
+        archive_names = {name.replace('\\', '/'): name for name in z.namelist()}
         for e in manifest['entries']:
             archive_path = e['path'].replace('\\', '/')
-            archive_names = {name.replace('\\', '/'): name for name in z.namelist()}
             b = z.read(archive_names[archive_path])
             if not (len(b) == e['bytes'] and hashlib.sha256(b).hexdigest() == e['sha256']):
                 raise ValueError("Evidence integrity mismatch: len(b) == e['bytes'] and hashlib.sha256(b).hexdigest() == e['sha256']")

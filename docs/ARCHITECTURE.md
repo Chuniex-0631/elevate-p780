@@ -18,6 +18,8 @@
 | `docs/archive/` | 已被取代的阶段性文档，保留原样 |
 | `evidence/` | 原始证据（日志、配置、快照）。清单见 `docs/EVIDENCE_MANIFEST.md` |
 | `tools/` | 可复跑的分析与探针工具，每个目录自带 README |
+| `app/elevate/` | 当前 Android 源码、界面预览与应用目录测试，见[应用说明](../app/elevate/README.md) |
+| `release/` | 历史 APK 与[版本说明](../release/README.md) |
 | `archive/` | 迁移前的旧研究材料 |
 
 ## 文档约定

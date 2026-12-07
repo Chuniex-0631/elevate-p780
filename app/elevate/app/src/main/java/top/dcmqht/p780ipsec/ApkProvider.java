@@ -13,6 +13,9 @@ public class ApkProvider extends ContentProvider {
     public static final String AUTHORITY = "top.dcmqht.p780ipsec.apk";
     public static final String NAME = "trigger.apk";
 
+    private static final Uri CONTENT_URI = new Uri.Builder().scheme("content")
+            .authority(AUTHORITY).appendPath(NAME).build();
+
     @Override
     public boolean onCreate() {
         return true;
@@ -20,13 +23,16 @@ public class ApkProvider extends ContentProvider {
 
     @Override
     public ParcelFileDescriptor openFile(Uri uri, String mode) throws java.io.FileNotFoundException {
+        if (!CONTENT_URI.equals(uri) || !"r".equals(mode)) {
+            throw new java.io.FileNotFoundException("Unsupported URI or access mode");
+        }
         File f = new File(getContext().getCacheDir(), NAME);
         return ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY);
     }
 
     @Override
     public String getType(Uri uri) {
-        return "application/vnd.android.package-archive";
+        return CONTENT_URI.equals(uri) ? "application/vnd.android.package-archive" : null;
     }
 
     @Override

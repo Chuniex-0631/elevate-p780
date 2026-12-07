@@ -6,6 +6,12 @@
     <!-- Used to install the bundled trigger package. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
+    <!-- The local app manager lists installed packages and delegates removals to Settings. -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <!-- Other packages' storage totals are available only with user-granted usage access. -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
+
     <application
         android:label="Elevate"
         android:icon="@mipmap/ic_launcher"

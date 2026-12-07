@@ -30,7 +30,7 @@ class MaintenanceTests(unittest.TestCase):
             (root / 'README.md').write_text(
                 '[space](a%20b.md) [angle](<a b.md>) [anchor](#ok) '
                 '[web](https://example.org) [other](custom://resource)', encoding='utf-8')
-            result = verify.check_sources(root, ['README.md'])
+            result = verify.check_sources(root, ['README.md', 'a b.md'])
             self.assertEqual(result['relative_path_links'], 2)
 
     def test_missing_link_has_source(self):
@@ -39,6 +39,22 @@ class MaintenanceTests(unittest.TestCase):
             (root / 'README.md').write_text('[bad](missing.md)', encoding='utf-8')
             with self.assertRaisesRegex(ValueError, 'README.md'):
                 verify.check_sources(root, ['README.md'])
+
+    def test_links_resolve_only_to_tracked_files_or_their_directories(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / 'docs').mkdir()
+            (root / 'docs/target.md').write_text('# Target', encoding='utf-8')
+            (root / 'draft.md').write_text('local only', encoding='utf-8')
+            names = ['docs/target.md', 'README.md']
+            source = root / 'README.md'
+            source.write_text('[dir](docs/) [file](docs/./target.md)', encoding='utf-8')
+            self.assertEqual(verify.check_sources(root, names)['relative_path_links'], 2)
+            for target in ('draft.md', 'docs/Target.md', '../outside.md'):
+                with self.subTest(target=target):
+                    source.write_text(f'[bad]({target})', encoding='utf-8')
+                    with self.assertRaisesRegex(ValueError, 'README.md'):
+                        verify.check_sources(root, names)
 
     def test_invalid_source_fails(self):
         with tempfile.TemporaryDirectory() as temp:
