@@ -25,7 +25,8 @@ python -m unittest discover -s tools/boot-chain-audit -p "test_*.py" -v
 
 - `verify_repository.py`：已跟踪 Python 语法、JSON、Markdown 本地文件链接，以及既有 Journey 压缩包、字节码摘要和历史迁移对象身份校验。失败返回非零退出码，Python `-O` 不会禁用证据检查。
 - `build_research_index.py --check`：重新计算全部已跟踪证据的 SHA-256，与生成清单比较；同时检查文档索引是否最新。没有历史摘要的新证据须由报告说明来源，生成清单本身不证明其真实性。
-- 维护测试：损坏输入、工作目录独立性、临时文件排除、生成结果确定性。
+- 维护测试覆盖损坏输入、工作目录独立性、临时文件排除和生成结果确定性。本地文档链接须匹配 Git 跟踪的路径及大小写。
+- 在 PATH 中有 JDK 时，同一套测试会编译并运行 Elevate 目录模型的搜索、分类和排序回归。若 ANDROID_HOME 或 ANDROID_SDK_ROOT 中还有 API 30 以上的平台包，还会编译普通权限应用列表及其界面组件。
 - CI：Windows / Linux、Python 3.11 / 3.13，自动执行维护检查与启动链离线测试。其他历史工作流保留原有用途。
 
 不检查 Markdown 标题锚点或公网链接，不证明设备端成功、利用效果、权限扩大或跨重启持久性。研究工具不因通过仓库检查而获得实机有效性认证。

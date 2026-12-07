@@ -8,6 +8,7 @@ import android.content.pm.PackageInstaller;
 public class InstallReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
+        if (!"top.dcmqht.p780ipsec.INSTALL_RESULT".equals(intent.getAction())) return;
         int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, -1);
         if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
             Intent confirm = intent.getParcelableExtra(Intent.EXTRA_INTENT);
@@ -17,10 +18,9 @@ public class InstallReceiver extends BroadcastReceiver {
             }
             return;
         }
-        String message = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
+        context.getSharedPreferences("installer", Context.MODE_PRIVATE).edit()
+                .putInt("status", status).apply();
         Intent open = new Intent(context, MainActivity.class)
-                .putExtra("installStatus", status)
-                .putExtra("installMessage", message)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         context.startActivity(open);
     }

@@ -12,12 +12,13 @@
 | [README.md](../README.md) | Rakuten Hand 5G · P780 研究档案 |
 | [SECURITY.md](../SECURITY.md) | 私人设备研究资料的隐私与安全 |
 
-## app（2）
+## app（3）
 
 | 文档 | 标题 |
 |---|---|
 | [app/README.md](../app/README.md) | 应用源码 |
-| [app/elevate/README.md](../app/elevate/README.md) | Elevate：P780 临时 root 控制台 |
+| [app/elevate/README.md](../app/elevate/README.md) | Elevate · P780 设备工具 |
+| [app/elevate/V2-DESIGN.md](../app/elevate/V2-DESIGN.md) | Elevate v2.1 —— 设计说明 |
 
 ## archive（6）
 

@@ -1,22 +1,23 @@
 # Rakuten Hand 5G · P780 研究档案
 
-设备取证、启动链分析与离线工具的可追溯研究库。
+本库维护 Elevate Android 应用，并保存 Rakuten Hand 5G（TINNO P780）的设备研究与离线分析工具。
 
 当前仓库版本：**v1.1.0** · [发布说明](docs/releases/v1.1.0.md) · [目录结构](docs/ARCHITECTURE.md) · [发布与产物校验](docs/RELEASING.md)
 
 > **状态入口：[当前研究状态](docs/STATUS.md)**。已记录临时、受 SELinux 限制的 UID0 shell；永久 Root、Bootloader 解锁与完整 EDL 均未证实。
-> 本次仓库重构日期：2026-11-05。未连接设备，未新增设备实验结论。
+> 2026-12-07 更新了 Elevate v2.1 的界面和应用管理源码。仓库最近发布版本为 v1.1.0，随库 APK 为 1.0。应用界面与验证记录见[应用说明](app/elevate/README.md)。
 
 ## 从这里开始
 
 | 你的目标 | 阅读入口 |
 |---|---|
+| 查看 Elevate 界面、权限与源码 | [应用说明与界面预览](app/elevate/README.md) |
+| 确认仓库内 APK 的版本 | [已保存的应用产物](release/README.md) |
 | 了解已证实的结果与边界 | [STATUS](docs/STATUS.md) |
 | 查看最近一次设备实验 | [2026-11-05 实验总结](docs/research/p780-20261105-summary.md) |
 | 了解后续计划与停止条件 | [NEXT_STEPS](docs/NEXT_STEPS.md) |
 | 查找全部专题与历史材料 | [文档索引](docs/index.md) · [时间线](docs/HISTORY.md) |
 | 复跑离线分析 | [工具目录](tools/README.md) |
-| 查看 Elevate 应用 | [应用说明与构建要求](app/elevate/README.md) |
 | 核对原始材料 | [证据清单](docs/EVIDENCE_MANIFEST.md) · [归档说明](evidence/README.md) |
 | 参与维护 | [贡献指南](CONTRIBUTING.md) · [目录职责](docs/ARCHITECTURE.md) |
 
@@ -38,7 +39,7 @@
 
 ## 本地检查
 
-维护命令仅需 Python 3.11+ 和 Git，无需连接手机、安装 Android SDK 或下载 Python 依赖。各研究工具的额外依赖见各自 README。
+仓库维护使用 Python 3.11+ 和 Git。安装 JDK 时，测试还会验证应用列表的搜索、分类和排序。各研究工具的额外依赖见各自 README。
 
 ```sh
 python tools/verify_repository.py
