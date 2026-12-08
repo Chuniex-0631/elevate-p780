@@ -1,0 +1,92 @@
+name: Publish Elevate Standard preview
+
+on:
+  push:
+    branches: [editions/standard]
+    paths:
+      - 'release/SHA256SUMS'
+      - '.github/workflows/standard-prerelease.yml'
+permissions:
+  contents: read
+concurrency:
+  group: elevate-standard-prerelease
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Verify signed APK and application model
+        shell: bash
+        run: |
+          set -eu
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0"
+          python3 verify_release.py
+          mkdir -p "$RUNNER_TEMP/catalog"
+          javac --release 8 -encoding UTF-8 -d "$RUNNER_TEMP/catalog" \
+            src/main/java/top/dcmqht/elevate/standard/AppCatalog.java \
+            src/test/java/top/dcmqht/elevate/standard/AppCatalogTest.java
+          java -cp "$RUNNER_TEMP/catalog" top.dcmqht.elevate.standard.AppCatalogTest
+      - name: Install and exercise the signed APK on Android 11
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/standard-avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          sdkmanager "platform-tools" "emulator" "system-images;android-30;default;x86_64"
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          avdmanager create avd -n standard-api30 -k 'system-images;android-30;default;x86_64' --device pixel <<< no
+          emulator -avd standard-api30 -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot \
+            -gpu swiftshader_indirect > "$RUNNER_TEMP/standard-emulator.log" 2>&1 &
+          emulator_pid=$!
+          trap 'kill "$emulator_pid" 2>/dev/null || true' EXIT
+          timeout 150 adb -s emulator-5554 wait-for-device
+          for attempt in {1..90}; do
+            if [[ "$(adb -s emulator-5554 shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]; then break; fi
+            sleep 2
+          done
+          [[ "$(adb -s emulator-5554 shell getprop sys.boot_completed | tr -d '\r')" == 1 ]] || { tail -50 "$RUNNER_TEMP/standard-emulator.log"; exit 1; }
+          adb -s emulator-5554 shell input keyevent KEYCODE_WAKEUP
+          adb -s emulator-5554 shell wm dismiss-keyguard
+          apk=$(awk '{print $2}' release/SHA256SUMS)
+          python3 tests/smoke_emulator.py --serial emulator-5554 "release/$apk"
+
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Publish a separate GitHub prerelease
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          apk=$(awk '{print $2}' release/SHA256SUMS)
+          [[ "$apk" =~ ^Elevate-Standard-([0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+)\.apk$ ]]
+          version="${BASH_REMATCH[1]}"
+          tag="standard-v$version"
+          if gh release view "$tag" --json tagName >/dev/null 2>&1; then
+            test "$(gh release view "$tag" --json isPrerelease --jq '.isPrerelease')" = true
+            test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)" = "$GITHUB_SHA"
+            gh release download "$tag" --dir "$RUNNER_TEMP/check-preview"
+            cmp "release/$apk" "$RUNNER_TEMP/check-preview/$apk"
+            cmp release/SHA256SUMS "$RUNNER_TEMP/check-preview/SHA256SUMS"
+          else
+            gh release create "$tag" "release/$apk" release/SHA256SUMS --target "$GITHUB_SHA" \
+              --title "Elevate Standard $version · 设备助手" --notes-file RELEASE_NOTES.md --prerelease --latest=false
+          fi
