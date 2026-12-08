@@ -1,7 +1,0 @@
-# 已保存的应用产物
-
-[Elevate-1.0.apk](Elevate-1.0.apk) 保留既有发布字节，应用版本仍是 1.0。仓库版本 v1.1.0 为目录与维护体系更新，不宣称 APK 新增功能或重新完成设备验证。
-
-2026-12-07 的四标签界面与应用管理更新位于源码，最新界面预览见[应用说明](../app/elevate/README.md)。
-
-历史构建说明见 [app/elevate](../app/elevate/README.md)；版本发布与校验说明见 [发布流程](../docs/RELEASING.md)。

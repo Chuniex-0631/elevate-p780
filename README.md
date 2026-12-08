@@ -1,56 +1,41 @@
-# Rakuten Hand 5G · P780 研究档案
+# Elevate 设备助手 · Standard
 
-本库维护 Elevate Android 应用，并保存 Rakuten Hand 5G（TINNO P780）的设备研究与离线分析工具。
+适用于 Android 9 及以上的独立普通权限版，包名为 `top.dcmqht.elevate.standard`，可与原版 Elevate 并存。应用目录和界面控件取自 Elevate v2.1 的维护提交 `c5b6b63`。本分支独立维护 APK 和源码发布。
 
-当前仓库版本：**v1.1.0** · [发布说明](docs/releases/v1.1.0.md) · [目录结构](docs/ARCHITECTURE.md) · [发布与产物校验](docs/RELEASING.md)
-
-> **状态入口：[当前研究状态](docs/STATUS.md)**。已记录临时、受 SELinux 限制的 UID0 shell；永久 Root、Bootloader 解锁与完整 EDL 均未证实。
-> 2026-12-07 更新了 Elevate v2.1 的界面和应用管理源码。仓库最近发布版本为 v1.1.0，随库 APK 为 1.0。应用界面与验证记录见[应用说明](app/elevate/README.md)。
-
-## 从这里开始
-
-| 你的目标 | 阅读入口 |
+| 页面 | 功能 |
 |---|---|
-| 查看 Elevate 界面、权限与源码 | [应用说明与界面预览](app/elevate/README.md) |
-| 确认仓库内 APK 的版本 | [已保存的应用产物](release/README.md) |
-| 了解已证实的结果与边界 | [STATUS](docs/STATUS.md) |
-| 查看最近一次设备实验 | [2026-11-05 实验总结](docs/research/p780-20261105-summary.md) |
-| 了解后续计划与停止条件 | [NEXT_STEPS](docs/NEXT_STEPS.md) |
-| 查找全部专题与历史材料 | [文档索引](docs/index.md) · [时间线](docs/HISTORY.md) |
-| 复跑离线分析 | [工具目录](tools/README.md) |
-| 核对原始材料 | [证据清单](docs/EVIDENCE_MANIFEST.md) · [归档说明](evidence/README.md) |
-| 参与维护 | [贡献指南](CONTRIBUTING.md) · [目录职责](docs/ARCHITECTURE.md) |
+| 设备 | 本机型号、制造商、Android 版本、安全补丁、系统版本、内核与架构，可跳转系统设备信息。 |
+| 存储 | 内部数据分区的总容量、已用空间、应用可用空间和系统保留空间，可打开系统存储设置。 |
+| 应用 | 浏览和搜索已安装应用，按系统或用户应用筛选，查看版本和占用，打开应用或系统管理界面。 |
 
-## 设备基线
+## 安装与权限
 
-| 项目 | 已保存的设备信息 |
-|---|---|
-| 设备 / 平台 | Rakuten Hand 5G / TINNO P780，Qualcomm holi / Snapdragon 480 |
-| 系统 | Android 11，`P780AE_11.0_RMN_JP_162` |
-| 内核 | `5.4.233-qgki-gea5245e94afe-dirty` |
-| 安全补丁 | 2024-02-01 |
-| 权限基线 | `ro.debuggable=0`，SELinux Enforcing，Bootloader Locked |
+下载预发布附件中的 APK，通过 Android 系统安装器安装。版本为 `2.1.0-beta.1`，版本码 `2010001`。源码标签为 `standard-v2.1.0-beta.1`。可从系统应用信息中卸载设备助手。
 
-以上为历史保存信息，不代表当前实时设备检查。研究结论及其证据边界统一维护在 STATUS，首页不再复制完整状态表。
+设备信息和存储概览直接使用 Android 接口。应用目录通过系统包管理服务读取当前用户的应用。查看其他应用的数据用量时可按需授予系统「用量访问权限」，单个应用的数据清理和卸载由系统页面确认。安装包只声明应用枚举、用量访问和请求系统卸载三项权限。
 
-## 最近记录
+## 从源码构建
 
-2026-11-05 的实验记录支持 A 槽 stock 镜像写入完成；重启仍从 B 槽启动，未完成切槽，未形成永久 Root。具体日志与哈希见[当日总结](docs/research/p780-20261105-summary.md)。早期候选路线保留研究背景，执行计划以 NEXT_STEPS 为准。
-
-## 本地检查
-
-仓库维护使用 Python 3.11+ 和 Git。安装 JDK 时，测试还会验证应用列表的搜索、分类和排序。各研究工具的额外依赖见各自 README。
+准备 Python 3.9+、JDK 17、Android SDK Platform 35 和 Build Tools 35.0.0。设置 `JAVA_HOME` 及 `ANDROID_HOME`，在本目录执行
 
 ```sh
-python tools/verify_repository.py
-python -m unittest discover -s tools/tests -v
-python tools/build_research_index.py --check
+python build.py
 ```
 
-添加文档或证据后，先用 `git add` 纳入跟踪，再运行 `python tools/build_research_index.py` 更新索引和清单。检查范围与日常流程见[贡献指南](CONTRIBUTING.md)。
+默认产出未签名 APK，保存在 `build/`。使用自己的私有签名材料时执行
 
-## 范围与原始材料
+```sh
+python build.py --ks /private/key.p12 --ks-alias my-key --ks-pass-file /private/store-password.txt
+```
 
-本库保存机主自有设备的取证、离线分析及历史受控实验，包含会改变设备状态的工具。运行前阅读对应工具的边界与恢复说明。
+官方预发布包和摘要保存在 `release/`。下列命令核对该附件的签名证书、SHA-256、对齐、包名、版本、权限和组件。
 
-原始日志与样本不随整理改写；大体积材料按来源和哈希登记。**仓库公开，`evidence/restricted/` 不构成访问隔离，材料尚未完成全面脱敏。** 详见 [SECURITY](SECURITY.md)。本库不提供解锁或刷写服务，不针对他人设备。
+```sh
+python verify_release.py
+```
+
+在一次性 Android 模拟器上可验证真实 APK 的安装、三个页面和包名搜索
+
+```sh
+python tests/smoke_emulator.py --serial emulator-5554 release/Elevate-Standard-2.1.0-beta.1.apk
+```
