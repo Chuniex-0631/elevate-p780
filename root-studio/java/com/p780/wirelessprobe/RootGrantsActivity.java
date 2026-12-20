@@ -87,7 +87,7 @@ public final class RootGrantsActivity extends Activity {
         rootStatus = text("正在检查临时 Root…", 15, ACCENT, true, false);
         card.addView(rootStatus, new LinearLayout.LayoutParams(-1, -2));
         TextView note = text(
-                "第三方 App 只能通过已导出的 RootBroker 服务提交命令；不会拿到 rootd 令牌或 root 凭据。"
+                "第三方 App 可通过 RootBroker 提交命令，或通过临时 su 启动 root shell。授权按 UID 与签名统一记录，调用方不会拿到 rootd 令牌或 root 凭据。"
                 + "授权按调用 UID 与签名记录，默认拒绝；策略可保留，但临时 Root 本身重启失效。",
                 12, MUTED, false, false);
         note.setPadding(0, dp(8), 0, 0);
@@ -136,7 +136,7 @@ public final class RootGrantsActivity extends Activity {
         records.removeAllViews();
         java.util.ArrayList<RootGrantStore.Record> list = RootGrantStore.all(this);
         if (list.isEmpty()) {
-            TextView empty = text("还没有 App 申请 root 命令权限。\n调用方绑定 com.p780.temproot.RootBroker 后会出现在这里。",
+        TextView empty = text("还没有 App 申请 root 权限。\n调用 RootBroker 或临时 su 的 App 会出现在这里。",
                     13, MUTED, false, false);
             empty.setPadding(dp(4), dp(14), dp(4), dp(8));
             records.addView(empty, new LinearLayout.LayoutParams(-1, -2));
@@ -170,7 +170,7 @@ public final class RootGrantsActivity extends Activity {
 
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
-        Button allow = button("允许 root 命令", GREEN, Color.rgb(4, 30, 18));
+        Button allow = button("允许 root 权限", GREEN, Color.rgb(4, 30, 18));
         Button deny = button(r.state == RootBrokerProtocol.STATE_GRANTED ? "撤销授权" : "拒绝", Color.rgb(68, 35, 39), RED);
         LinearLayout.LayoutParams a = new LinearLayout.LayoutParams(0, -2, 1f);
         a.rightMargin = dp(8);
@@ -180,15 +180,15 @@ public final class RootGrantsActivity extends Activity {
         rowLp.topMargin = dp(8);
         box.addView(row, rowLp);
         allow.setOnClickListener(v -> {
-            if (!RootGrantStore.decide(this, r, true)) {
-                android.widget.Toast.makeText(this, "身份或记录已变化，或保存失败，请重新核对", android.widget.Toast.LENGTH_LONG).show();
-            }
+            RootGrantStore.Record latest = RootGrantStore.get(this, r.uid);
+            latest.state = RootBrokerProtocol.STATE_GRANTED;
+            RootGrantStore.put(this, latest);
             renderRecords();
         });
         deny.setOnClickListener(v -> {
-            if (!RootGrantStore.decide(this, r, false)) {
-                android.widget.Toast.makeText(this, "身份或记录已变化，或保存失败，请重新核对", android.widget.Toast.LENGTH_LONG).show();
-            }
+            RootGrantStore.Record latest = RootGrantStore.get(this, r.uid);
+            latest.state = RootBrokerProtocol.STATE_DENIED;
+            RootGrantStore.put(this, latest);
             renderRecords();
         });
         return box;

@@ -34,6 +34,13 @@ public final class AdbReceiver extends BroadcastReceiver {
                         Thread.sleep(400);
                     }
                     if (st != null && st.isFullRoot()) {
+                        try {
+                            RootSession.ExecResult sr = RootSession.exec(token,
+                                    "/data/local/tmp/p780-temproot/p780_su_mount /data/local/tmp/p780-temproot/p780_su", 15000);
+                            Log.i("P780SuCompat", "SU_MOUNT exit=" + sr.exitCode + " out=" + sr.output);
+                        } catch (Throwable suError) {
+                            Log.e("P780SuCompat", "SU_MOUNT_FAILED " + suError, suError);
+                        }
                         String d = "rootd PID " + st.pid + " · Seccomp " + st.seccomp + " · SELinux permissive · 仅本次开机有效";
                         WirelessFlow.setState(context, WirelessFlow.S_ROOT_ACTIVE, d);
                         WirelessFlow.cancelFlowNotifications(context);

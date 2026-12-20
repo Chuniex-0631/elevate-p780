@@ -149,4 +149,16 @@ public final class RootSession {
             try { socket.close(); } catch (IOException ignored) {}
         }
     }
+
+    /** Authorized full-duplex root shell. Caller must close the returned socket. */
+    public static LocalSocket openShell(String token) throws IOException {
+        LocalSocket socket = connect(token, 0);
+        try {
+            send(socket.getOutputStream(), token, "SHELL");
+            return socket;
+        } catch (IOException e) {
+            try { socket.close(); } catch (IOException ignored) {}
+            throw e;
+        }
+    }
 }

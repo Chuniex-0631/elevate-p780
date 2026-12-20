@@ -20,25 +20,48 @@ import android.os.IBinder;
  * supplied fields. Updates that change the signer invalidate an old approval.
  */
 public final class RootBrokerService extends Service {
+    private SuCompatServer suServer;
     private static final String ROOT_PREFS = "p780_wireless";
     private static volatile RootBrokerService sInstance;
 
     private final IRootBroker.Stub binder = new IRootBroker.Stub() {
         @Override public Bundle query() {
             int uid = Binder.getCallingUid();
-            return base(RootGrantStore.check(RootBrokerService.this, uid, false));
+            RootGrantStore.Record current = RootGrantStore.describeCaller(RootBrokerService.this, uid);
+            RootGrantStore.Record stored = RootGrantStore.get(RootBrokerService.this, uid);
+            Bundle b = base(stored.state == RootBrokerProtocol.STATE_UNKNOWN ? current : stored);
+            if (stored.state == RootBrokerProtocol.STATE_GRANTED
+                    && !stored.signerSha256.isEmpty()
+                    && !stored.signerSha256.equals(current.signerSha256)) {
+                stored.state = RootBrokerProtocol.STATE_DENIED;
+                stored.signerSha256 = current.signerSha256;
+                RootGrantStore.put(RootBrokerService.this, stored);
+                b.putInt(RootBrokerProtocol.K_STATE, stored.state);
+                b.putString(RootBrokerProtocol.K_MESSAGE, "签名已变化，旧授权已撤销");
+            }
+            return b;
         }
 
         @Override public Bundle request() {
-            RootGrantStore.Record record = RootGrantStore.check(RootBrokerService.this, Binder.getCallingUid(), true);
-            Bundle b = base(record);
-            b.putString(RootBrokerProtocol.K_MESSAGE, RootGrantStore.stateLabel(record.state));
+            int uid = Binder.getCallingUid();
+            RootGrantStore.Record current = RootGrantStore.describeCaller(RootBrokerService.this, uid);
+            RootGrantStore.Record stored = RootGrantStore.get(RootBrokerService.this, uid);
+            if (stored.state == RootBrokerProtocol.STATE_GRANTED && stored.signerSha256.equals(current.signerSha256)) {
+                return base(stored);
+            }
+            current.state = RootBrokerProtocol.STATE_PENDING;
+            RootGrantStore.put(RootBrokerService.this, current);
+            Bundle b = base(current);
+            b.putString(RootBrokerProtocol.K_MESSAGE, "已提交给 P780 Root App，请在授权管理中审批");
             return b;
         }
 
         @Override public Bundle execute(String command, int timeoutMs) {
-            RootGrantStore.Record stored = RootGrantStore.check(RootBrokerService.this, Binder.getCallingUid(), false);
-            if (stored.state != RootBrokerProtocol.STATE_GRANTED) {
+            int uid = Binder.getCallingUid();
+            RootGrantStore.Record current = RootGrantStore.describeCaller(RootBrokerService.this, uid);
+            RootGrantStore.Record stored = RootGrantStore.get(RootBrokerService.this, uid);
+            if (stored.state != RootBrokerProtocol.STATE_GRANTED
+                    || (!stored.signerSha256.isEmpty() && !stored.signerSha256.equals(current.signerSha256))) {
                 Bundle b = base(stored);
                 b.putBoolean(RootBrokerProtocol.K_OK, false);
                 b.putInt(RootBrokerProtocol.K_EXIT, -13);
@@ -89,6 +112,8 @@ public final class RootBrokerService extends Service {
     @Override public void onCreate() {
         super.onCreate();
         sInstance = this;
+        suServer = new SuCompatServer(this);
+        suServer.start();
         NotificationManager nm = getSystemService(NotificationManager.class);
         nm.createNotificationChannel(new NotificationChannel("root_session", "Root 会话",
                 NotificationManager.IMPORTANCE_LOW));
@@ -103,6 +128,10 @@ public final class RootBrokerService extends Service {
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         startForeground(7801, sessionNotification(this, "P780 Root Studio", "尚未激活临时 Root · 点击返回控制台", false));
+        if (intent != null && intent.hasExtra("title")) {
+            String title = intent.getStringExtra("title"), text = intent.getStringExtra("text");
+            getSystemService(NotificationManager.class).notify(7801, sessionNotification(this, title == null ? "P780 Root Studio" : title, text == null ? "" : text, true));
+        }
         if (WirelessFlow.S_ROOT_ACTIVE.equals(WirelessFlow.state(this))) {
             updateSessionNotification(this, "临时 Root 已激活 · 点击管理授权", WirelessFlow.detail(this));
         }
@@ -121,20 +150,8 @@ public final class RootBrokerService extends Service {
 
     /** Update the single foreground session notification (same id as startForeground). */
     static void updateSessionNotification(Context c, String title, String text) {
-        RootBrokerService s = sInstance;
-        // A foreground-service notification cannot be swiped away on Android 11.
-        // Once root is active, detach foreground status, remove the old record,
-        // then post an ordinary dismissible notification. The started service
-        // remains available for Binder clients.
-        if (s != null) s.stopForeground(STOP_FOREGROUND_DETACH);
         NotificationManager nm = c.getSystemService(NotificationManager.class);
-        nm.cancel(7801);
         nm.notify(7801, sessionNotification(c, title, text, true));
-    }
-
-    @Override public void onDestroy() {
-        if (sInstance == this) sInstance = null;
-        super.onDestroy();
     }
 
     @Override public IBinder onBind(Intent intent) {

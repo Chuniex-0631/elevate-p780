@@ -16,6 +16,8 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <signal.h>
+#include <poll.h>
+#include <sys/ioctl.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -288,6 +290,25 @@ static void handle_load_ksu(int fd) {
     }
 }
 
+static void handle_shell(int fd) {
+    pid_t p = fork();
+    if (p < 0) {
+        write_all(fd, "ERR shell_fork_failed\n", 22);
+        return;
+    }
+    if (p == 0) {
+        if (dup2(fd, STDIN_FILENO) < 0 || dup2(fd, STDOUT_FILENO) < 0 ||
+            dup2(fd, STDERR_FILENO) < 0) _exit(126);
+        if (fd > STDERR_FILENO) close(fd);
+        chdir("/");
+        setenv("HOME", "/data/local/tmp", 1);
+        execl("/system/bin/sh", "sh", "-i", (char *)NULL);
+        execl("/system/bin/sh", "sh", (char *)NULL);
+        _exit(127);
+    }
+    int status; while (waitpid(p, &status, 0) < 0 && errno == EINTR) {}
+}
+
 static void handle_client(int fd) {
     char line[LINE_MAX];
     if (read_line(fd, line, sizeof(line)) < 0 || strncmp(line, "AUTH ", 5) != 0 ||
@@ -305,6 +326,8 @@ static void handle_client(int fd) {
         write_all(fd, status, strlen(status));
     } else if (!strcmp(line, "LOADKSU")) {
         handle_load_ksu(fd);
+    } else if (!strcmp(line, "SHELL")) {
+        handle_shell(fd);
     } else if (!strncmp(line, "EXEC ", 5)) {
         handle_exec(fd, line + 5);
     } else {
@@ -341,8 +364,14 @@ static int run_daemon(void) {
             if (errno == EINTR) continue;
             continue;
         }
-        handle_client(cfd);
+        pid_t worker = fork();
+        if (worker == 0) {
+            handle_client(cfd);
+            close(cfd);
+            _exit(0);
+        }
         close(cfd);
+        while (waitpid(-1, NULL, WNOHANG) > 0) {}
     }
 }
 
