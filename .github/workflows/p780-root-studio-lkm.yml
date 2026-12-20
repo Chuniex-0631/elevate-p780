@@ -43,6 +43,12 @@ jobs:
             OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip LLVM_IAS=1 \
             olddefconfig prepare modules_prepare > research/lkm-p780/prepare.log 2>&1 || true
           tar -xJf research/lkm-p780/kheaders.tar.xz -C linux
+          # olddefconfig drops vendor-only symbols and makes CFI/SCS disappear.
+          # Restore the exact P780 config/autoconf and keep them newer than the
+          # generated Kconfig dependencies so Kbuild uses them as-is.
+          gzip -dc evidence/device/p780-config.gz > linux/.config
+          cp linux/.config linux/include/config/auto.conf
+          touch linux/include/config/auto.conf.cmd linux/include/config/auto.conf linux/include/generated/autoconf.h
           cp research/lkm-p780/Module.symvers linux/Module.symvers
 
       - name: Build standalone hello module
