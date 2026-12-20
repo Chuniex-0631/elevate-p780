@@ -1,5 +1,9 @@
 #include <linux/module.h>
 #include <linux/kernel.h>
+__asm__(
+    ".section .plt,\"aw\",@nobits\n" ".zero 1\n" ".previous\n"
+    ".section .init.plt,\"aw\",@progbits\n" ".zero 1\n" ".previous\n"
+    ".section .text.ftrace_trampoline,\"ax\",@progbits\n" ".zero 1\n" ".previous\n");
 /* One-shot read-only P780 export CRC harvester. Addresses are for the current
  * boot only (KASLR); no memory is written. */
 #define KS0 0xffffffd0be14d588ULL
