@@ -10,7 +10,7 @@ JAVA = ROOT / 'root-studio/java/com/p780/wirelessprobe'
 
 
 class DisplayTests(unittest.TestCase):
-    def test_text_buffer(self):
+    def run_java(self, name, *sources):
         if not shutil.which('java'):
             self.skipTest('Java is unavailable')
         if shutil.which('javac'):
@@ -22,10 +22,16 @@ class DisplayTests(unittest.TestCase):
             self.skipTest('Java compiler unavailable')
         with tempfile.TemporaryDirectory() as output:
             subprocess.run([*compiler, '-encoding', 'UTF-8', '-d', output,
-                            JAVA/'DisplayTranscript.java', JAVA/'DisplayPolicy.java', ROOT/'tools/tests/DisplayTranscriptTest.java'],
+                            *[JAVA/source for source in sources], ROOT/'tools/tests'/(name+'.java')],
                            timeout=45, check=True)
-            subprocess.run(['java', '-cp', output, 'com.p780.wirelessprobe.DisplayTranscriptTest'],
+            subprocess.run(['java', '-cp', output, 'com.p780.wirelessprobe.' + name],
                            timeout=15, check=True)
+
+    def test_text_buffer(self):
+        self.run_java('DisplayTranscriptTest', 'DisplayTranscript.java', 'DisplayPolicy.java')
+
+    def test_settings_and_local_preview(self):
+        self.run_java('StudioPreferencesTest', 'DisplayPreferences.java', 'DiagnosticSummary.java')
 
     def test_view_cleanup(self):
         source = (JAVA/'RootTerminalActivity.java').read_text(encoding='utf8')
