@@ -43,11 +43,28 @@ class DisplayTests(unittest.TestCase):
         self.assertEqual(activity.get(ns+'windowSoftInputMode'), 'adjustResize')
         source = (JAVA/'RootTerminalActivity.java').read_text(encoding='utf8')
         for guard in ['IME_FLAG_NO_PERSONALIZED_LEARNING', 'IME_FLAG_NO_EXTRACT_UI',
-                      'FLAG_SECURE', 'DisplayPolicy.panelLimit(', 'root.addView(entry',
-                      'controls.addView(rail', 'rows.setOrientation(direction)']:
+                      'FLAG_SECURE', 'IMPORTANT_FOR_AUTOFILL_NO', 'scroll.addOnLayoutChangeListener',
+                      'display.shouldFollow(', 'new LinearLayout.LayoutParams(-1, 0, 1f)']:
             self.assertIn(guard, source)
-        for view in ('rail', 'rows', 'title', 'chipRow', 'tools', 'entry', 'status'):
+        self.assertEqual(re.findall(r'root.addView\(([^,]+),', source),
+                         ['sessionBar()', 'scroll', 'entry'])
+        for view in ('entry', 'status', 'scroll'):
             self.assertNotIn(view + '.setVisibility(', source)
+
+    def test_terminal_minimal_surface(self):
+        source = (JAVA/'RootTerminalActivity.java').read_text(encoding='utf8')
+        for removed in ('HorizontalScrollView', 'chipRow', 'String[][] quick', 'submit(q[',
+                        'panelLimit(', 'header()'):
+            self.assertNotIn(removed, source)
+        self.assertEqual(re.findall(r'menu.getMenu\(\).add\("([^"]+)"', source),
+                         ['复制全部输出', '清屏', '重连', '请求退出'])
+        for view in ('input', 'output', 'prompt'):
+            self.assertIn(view + '.setTextSize(display.textSp)', source)
+        self.assertIn('button.setContentDescription(label)', source)
+        self.assertIn('退出终端不会恢复系统权限', source)
+        for action in ('清屏', '确认复制', '请求退出'):
+            self.assertIn('.setPositiveButton("' + action + '"', source)
+        self.assertEqual(source.count('.setNegativeButton("取消", null)'), 3)
 
     def test_view_cleanup(self):
         source = (JAVA/'RootTerminalActivity.java').read_text(encoding='utf8')

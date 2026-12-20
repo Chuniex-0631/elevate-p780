@@ -17,10 +17,15 @@ Root Studio 聚焦于「取得临时 Root，然后在 App 内安全地使用它�
 - Root 激活后主按钮进入 **ROOT TERMINAL**；
 - 交互式 root shell：连续输入命令、保留 `cd` 等 shell 状态；
 - 实时 stdout/stderr 输出、复制输出、清屏、重连、退出；
-- 快捷命令：id、getenforce、uname -a、boot_id、进程、存储、临时目录；
 - rootd token 只留在 Root Studio 私有存储，终端不向任何第三方 App 暴露凭据。
 
 已移除：RootGrantsActivity、第三方 RootBroker 导出绑定、SuCompatServer、临时 `/system/xbin/su` 部署及 su/KernelSU 产品路线。旧实验源码只存在于 Git 历史。
+
+## 终端界面（1.2.3 开发中）
+
+- 已移除全部预设命令按钮。点顶部状态可查看全文和权限提示。
+- 右上角 ⋮ 提供复制全部输出、清屏、重连和请求退出。底部 ↵ 对应原运行按钮。
+- 输入与输出使用相同等宽字号。详见[界面变更及实机验收清单](../docs/root-studio/TERMINAL-UI-1.2.3.md)。
 
 ## 终端布局与软键盘避让（1.2.2）
 

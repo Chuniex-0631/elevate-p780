@@ -3,7 +3,7 @@
 > 由 `tools/build_research_index.py` 从 Git 跟踪文件生成。
 > [产品状态](STATUS.md) · [产品文档](root-studio/README.md) · [历史档案](../archive/README.md)。旧报告以记录日期为准。
 
-## P780 Root Studio（16）
+## P780 Root Studio（17）
 
 | 文档 | 标题 |
 |---|---|
@@ -15,6 +15,7 @@
 | [docs/root-studio/README.md](../docs/root-studio/README.md) | P780 Root Studio 产品文档 |
 | [docs/root-studio/REGRESSION-1.2.0.md](../docs/root-studio/REGRESSION-1.2.0.md) | P780 Root Studio 1.2.0 回归审计与收尾记录 |
 | [docs/root-studio/TERMINAL-LAYOUT-1.2.2.md](../docs/root-studio/TERMINAL-LAYOUT-1.2.2.md) | 终端布局与软键盘回归（1.2.2 正式发布） |
+| [docs/root-studio/TERMINAL-UI-1.2.3.md](../docs/root-studio/TERMINAL-UI-1.2.3.md) | 终端界面与验收清单（1.2.3 开发中） |
 | [docs/root-studio/TRANSITION-20261220.md](../docs/root-studio/TRANSITION-20261220.md) | P780 Root Studio 维护交接 · 2026-12-20 |
 | [docs/root-studio/UI-1.2.1.md](../docs/root-studio/UI-1.2.1.md) | P780 Root Studio 1.2.1 · 界面评审稿 |
 | [docs/root-studio/VERIFICATION.md](../docs/root-studio/VERIFICATION.md) | Root Studio 实机验收摘要 |
