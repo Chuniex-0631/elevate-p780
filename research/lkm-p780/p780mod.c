@@ -25,7 +25,10 @@ MODULE_INFO(retpoline, "Y");
 static const struct modversion_info ____versions[]
 __used __section(__versions) = {
 	{ 0xfa04feb1, "module_layout" },
+	{ 0xc5850110, "printk" },
+	{ 0x8f678b07, "__stack_chk_guard" },
+	{ 0xf0fdf6cb, "__stack_chk_fail" },
+	{ 0x2cd90edd, "__cfi_slowpath" },
 };
 
 MODULE_INFO(depends, "");
-
