@@ -54,6 +54,10 @@ jobs:
             modules > research/lkm-p780/build.log 2>&1 || true
           echo "=== tail build.log ==="; tail -n 100 research/lkm-p780/build.log || true
           find lkm-out -maxdepth 1 -type f -printf '%f %s bytes\n' || true
+          echo "=== final .config instrumentation ==="
+          grep -E 'CONFIG_(CFI_CLANG|LTO|LTO_CLANG|SHADOW_CALL_STACK|CC_IS_CLANG|CC_HAS_CFI|MODVERSIONS)' linux/.config || true
+          echo "=== captured compile command ==="
+          cat lkm-out/.p780hello.o.cmd 2>/dev/null | head -c 20000 || true
           if test -f lkm-out/p780hello.ko; then
             file lkm-out/p780hello.ko
             llvm-nm lkm-out/p780hello.ko | head -n 40
@@ -70,5 +74,8 @@ jobs:
             lkm-out/*.ko
             lkm-out/*.mod.c
             lkm-out/*.o
+            lkm-out/.*.cmd
+            linux/.config
+            linux/include/generated/autoconf.h
           if-no-files-found: warn
           retention-days: 30
