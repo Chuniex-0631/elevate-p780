@@ -3,7 +3,7 @@
 > 由 `tools/build_research_index.py` 从 Git 跟踪文件生成。
 > [产品状态](STATUS.md) · [产品文档](root-studio/README.md) · [历史档案](../archive/README.md)。旧报告以记录日期为准。
 
-## P780 Root Studio（13）
+## P780 Root Studio（14）
 
 | 文档 | 标题 |
 |---|---|
@@ -16,12 +16,13 @@
 | [docs/root-studio/REGRESSION-1.2.0.md](../docs/root-studio/REGRESSION-1.2.0.md) | P780 Root Studio 1.2.0 回归审计与收尾记录 |
 | [docs/root-studio/TRANSITION-20261220.md](../docs/root-studio/TRANSITION-20261220.md) | P780 Root Studio 维护交接 · 2026-12-20 |
 | [docs/root-studio/VERIFICATION.md](../docs/root-studio/VERIFICATION.md) | Root Studio 实机验收摘要 |
+| [docs/root-studio/VERIFY-1.2.0.md](../docs/root-studio/VERIFY-1.2.0.md) | Root Studio 1.2.0 · P780 发布验收 |
 | [docs/root-studio/WIRELESS_ARCHITECTURE.md](../docs/root-studio/WIRELESS_ARCHITECTURE.md) | P780 独立版（移除外部 Shizuku）技术审查 |
 | [root-studio/CHANGELOG.md](../root-studio/CHANGELOG.md) | Changelog |
 | [root-studio/README.md](../root-studio/README.md) | P780 Root Studio |
 | [root-studio/docs/THIRD_PARTY_NOTICES.md](../root-studio/docs/THIRD_PARTY_NOTICES.md) | Third-party notices |
 
-## 维护与发布（9）
+## 维护与发布（10）
 
 | 文档 | 标题 |
 |---|---|
@@ -33,6 +34,7 @@
 | [docs/STATUS.md](../docs/STATUS.md) | P780 Root Studio 维护状态 |
 | [docs/releases/root-studio-v1.0.0.md](../docs/releases/root-studio-v1.0.0.md) | P780 Root Studio v1.0.0 |
 | [docs/releases/root-studio-v1.1.0.md](../docs/releases/root-studio-v1.1.0.md) | Root Studio 1.1.0 — In-App Root Terminal |
+| [docs/releases/root-studio-v1.2.0.md](../docs/releases/root-studio-v1.2.0.md) | P780 Root Studio v1.2.0 · 显示与隐私 |
 | [release/README.md](../release/README.md) | 已保存的应用产物 |
 
 ## 根目录（4）
