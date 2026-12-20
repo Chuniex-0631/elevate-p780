@@ -7,31 +7,31 @@
 **Rakuten Hand 5G（TINNO P780）的独立临时 Root 工作台。**
 不再依赖 Shizuku 或 KernelSU——从无线调试配对到临时 Root，再到 **App 内 ROOT TERMINAL**，全程在一个 App 内完成。
 
-[![Release](https://img.shields.io/badge/release-v1.1.0-4cc9f0?style=for-the-badge)](https://github.com/Chuniex-0631/elevate-p780/releases/tag/root-studio-v1.1.0)
+[![Release](https://img.shields.io/badge/release-v1.2.0-4cc9f0?style=for-the-badge)](https://github.com/Chuniex-0631/elevate-p780/releases/tag/root-studio-v1.2.0)
 [![Platform](https://img.shields.io/badge/platform-P780%20%C2%B7%20Android%2011%20%C2%B7%20arm64-4ade80?style=for-the-badge)](#兼容范围)
 ![No Shizuku](https://img.shields.io/badge/No%20Shizuku-独立配对-fb923c?style=for-the-badge)
 [![License](https://img.shields.io/badge/license-MIT-94a3b8?style=for-the-badge)](LICENSE)
 
 ## 版本与下载
 
-[1.2.0 主线源码说明](docs/root-studio/PLAN-1.2.0.md) · [回归报告](docs/root-studio/REGRESSION-1.2.0.md) · 新增显示设置和本地诊断预览。下方发布包尚未包含这些改动。
+[1.2.0 发布说明](docs/releases/root-studio-v1.2.0.md) · [回归报告](docs/root-studio/REGRESSION-1.2.0.md) · [实机验收](docs/root-studio/VERIFY-1.2.0.md)。显示设置、本地诊断预览已包含在此发布包。
 
-> **当前发布版为 1.1.0。** 产品重心改为 App 自己的临时 Root 与内置 Root 终端；第三方授权管理器、RootBroker 对外接口和 su 兼容层均已取消。
+> **当前发布版为 1.2.0。** 产品重心改为 App 自己的临时 Root 与内置 Root 终端；第三方授权管理器、RootBroker 对外接口和 su 兼容层均已取消。
 
-**[⬇ 下载 P780 Root Studio 1.1.0 APK](release/root-studio/P780-RootStudio-1.1.0.apk)**
+**[⬇ 下载 P780 Root Studio 1.2.0 APK](release/root-studio/P780-RootStudio-1.2.0.apk)**
 
 ```text
-P780-RootStudio-1.1.0.apk
-2,364,153 bytes
-SHA-256  5fb07a898cac12bf40ab2a9ad8394ae0ed614be16452e5ba3f0b9753b51e6557
-versionName 1.1.0 (versionCode 11)  ·  package com.p780.wirelessprobe  ·  arm64-v8a  ·  Android 11+
+P780-RootStudio-1.2.0.apk
+2,368,249 bytes
+SHA-256  9c9c5924ca0895b7843ff76dc0cc19281cfb552e709162484e16c85598a9b313
+versionName 1.2.0 (versionCode 12)  ·  package com.p780.wirelessprobe  ·  arm64-v8a  ·  Android 11+
 签名  P780 Root Studio local development key（本地自签，非商店发布签名）
 ```
 
 > **仅用于机主自有、兼容的 P780。** 临时 Root 仅存在于当前开机，重启即恢复
 > `Enforcing`。不会解锁 Bootloader、不会写分区、不提供持久 Root 或 KernelSU。
 
-> v1.1.0 的界面以 **ROOT TERMINAL** 为核心：终端可实时输入 root 命令，显示 `uid=0(root)`、SELinux context、rootd PID，并提供清屏、复制、重连、退出与常用诊断快捷命令。旧版授权管理截图仅作为历史资料保留。
+> v1.2.0 继续以 **ROOT TERMINAL** 为核心，并新增显示设置、浅色/深色主题、12–24sp 输出字号、自动跟随和本地诊断预览。旧版授权管理截图仅作为历史资料保留。
 
 ## 为什么是 Root Studio
 
@@ -113,7 +113,7 @@ Root Studio 不再提供 RootBroker AIDL 授权管理器、RootGrantsActivity、
 
 ## 历史资料
 
-[研究与证据归档](archive/README.md)收录旧版 Elevate、设备研究、KernelSU/su 实验记录和历史计划。根目录 `VERSION` 是旧仓库自身的版本标记，与 Root Studio 1.1.0 的应用版本无关。
+[研究与证据归档](archive/README.md)收录旧版 Elevate、设备研究、KernelSU/su 实验记录和历史计划。根目录 `VERSION` 是旧仓库自身的版本标记，与 Root Studio 1.2.0 的应用版本无关。
 
 ## 许可证
 

@@ -1,6 +1,6 @@
 # P780 Root Studio
 
-当前分支包含 [1.2.0 显示与隐私设置](../docs/root-studio/PLAN-1.2.0.md)的未发布源码。以下 1.1.0 说明保留为发布基线。
+当前正式版本为 **1.2.0 显示与隐私**，详见 [1.2.0 发布说明](../docs/releases/root-studio-v1.2.0.md) 与 [实机验收](../docs/root-studio/VERIFY-1.2.0.md)。
 
 ![P780 Root Studio](docs/rootstudio-banner.png)
 
@@ -8,7 +8,7 @@ Rakuten Hand 5G / TINNO P780 的独立临时 Root 工作台。Root Studio 负责
 
 > 仅用于机主自有、兼容 P780。Root 只存在于当前开机，重启恢复 Enforcing；不解锁 Bootloader、不写分区。
 
-## v1.1.0 产品方向
+## 产品方向
 
 Root Studio 聚焦于「取得临时 Root，然后在 App 内安全地使用它」：
 
@@ -21,6 +21,16 @@ Root Studio 聚焦于「取得临时 Root，然后在 App 内安全地使用它�
 - rootd token 只留在 Root Studio 私有存储，终端不向任何第三方 App 暴露凭据。
 
 已移除：RootGrantsActivity、第三方 RootBroker 导出绑定、SuCompatServer、临时 `/system/xbin/su` 部署及 su/KernelSU 产品路线。旧实验源码只存在于 Git 历史。
+
+## 显示与隐私（1.2.0）
+
+![Root Studio 1.2.0 显示设置](docs/screenshot-1.2.0-settings.png)
+
+- 首页新增「显示与隐私 · 本地诊断」入口。
+- 主题跟随系统/浅色/深色；输出字号 12–24sp；自动跟随输出可关闭。
+- 草稿先预览，保存后应用；取消/返回放弃，保存前有冲突检查。
+- 本地诊断摘要只显示版本/API/已保存显示偏好，不读取终端内容。
+- 连接状态与历史不再展示 IP/端口，Manifest 仅导出 MainActivity，allowBackup=false。
 
 ## 实机验收
 

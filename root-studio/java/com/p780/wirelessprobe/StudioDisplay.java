@@ -38,12 +38,21 @@ final class StudioDisplay {
         StudioPalette palette = palette(activity, prefs);
         activity.setTheme(palette.light ? android.R.style.Theme_Material_Light_NoActionBar
                 : android.R.style.Theme_Material_NoActionBar);
-        activity.getWindow().setStatusBarColor(palette.background);
-        activity.getWindow().setNavigationBarColor(palette.background);
-        WindowInsetsController controller = activity.getWindow().getInsetsController();
-        int flags = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
-        if (controller != null) controller.setSystemBarsAppearance(palette.light ? flags : 0, flags);
+        final android.view.Window window = activity.getWindow();
+        window.setStatusBarColor(palette.background);
+        window.setNavigationBarColor(palette.background);
+        // On Android 11 getInsetsController() dereferences DecorView and throws
+        // before setContentView(). Apply light system-bar icons after the view
+        // hierarchy (and DecorView) has been installed.
+        final boolean light = palette.light;
+        window.getDecorView().post(() -> {
+            try {
+                WindowInsetsController controller = window.getInsetsController();
+                int flags = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                        | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                if (controller != null) controller.setSystemBarsAppearance(light ? flags : 0, flags);
+            } catch (Throwable ignored) {}
+        });
         return palette;
     }
 }

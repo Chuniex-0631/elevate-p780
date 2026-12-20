@@ -23,7 +23,7 @@ if (!(Test-Path -LiteralPath $ndkClang)) { throw 'NDK r26d clang not found. Pass
 if ($LASTEXITCODE -ne 0) { throw 'native bridge build failed' }
 & (Join-Path $tools 'aapt2.exe') compile --dir (Join-Path $root 'res') -o (Join-Path $out 'compiled-res.zip')
 if ($LASTEXITCODE -ne 0) { throw 'aapt2 resource compile failed' }
-& (Join-Path $tools 'aapt2.exe') link -o (Join-Path $out 'base.apk') -I $androidJar --manifest (Join-Path $root 'AndroidManifest.xml') -A (Join-Path $root 'assets') --java (Join-Path $out 'gen') --min-sdk-version 30 --target-sdk-version 30 --version-code 11 --version-name '1.1.0' (Join-Path $out 'compiled-res.zip')
+& (Join-Path $tools 'aapt2.exe') link -o (Join-Path $out 'base.apk') -I $androidJar --manifest (Join-Path $root 'AndroidManifest.xml') -A (Join-Path $root 'assets') --java (Join-Path $out 'gen') --min-sdk-version 30 --target-sdk-version 30 --version-code 12 --version-name '1.2.0' (Join-Path $out 'compiled-res.zip')
 if ($LASTEXITCODE -ne 0) { throw 'aapt2 failed' }
 $sources = @(Get-ChildItem -Recurse (Join-Path $root 'java'),(Join-Path $out 'gen') -Filter *.java | ForEach-Object FullName)
 $classpath = (@($androidJar,$bypassJar) + $bcJars) -join [IO.Path]::PathSeparator
@@ -44,7 +44,7 @@ try {
 } finally {$zip.Dispose()}
 & (Join-Path $tools 'zipalign.exe') -f -p 4 (Join-Path $out 'base.apk') (Join-Path $out 'aligned.apk')
 if ($LASTEXITCODE -ne 0) { throw 'zipalign failed' }
-$final = Join-Path $dist 'P780-RootStudio-1.1.0.apk'
+$final = Join-Path $dist 'P780-RootStudio-1.2.0.apk'
 $keyDir = Join-Path $root 'keys'
 New-Item -ItemType Directory -Force $keyDir | Out-Null
 $key = Join-Path $keyDir 'p780-local-dev.jks'
