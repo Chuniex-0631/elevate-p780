@@ -3,20 +3,21 @@
 > 由 `tools/build_research_index.py` 从 Git 跟踪文件生成。
 > [产品状态](STATUS.md) · [产品文档](root-studio/README.md) · [历史档案](../archive/README.md)。旧报告以记录日期为准。
 
-## P780 Root Studio（8）
+## P780 Root Studio（9）
 
 | 文档 | 标题 |
 |---|---|
+| [docs/root-studio/AUDIT-1.1.0-20261220.md](../docs/root-studio/AUDIT-1.1.0-20261220.md) | P780 Root Studio 1.1.0 全量静态审计与整改清单 |
 | [docs/root-studio/MAINTENANCE-20261220.md](../docs/root-studio/MAINTENANCE-20261220.md) | P780 维护报告 · 2026-12-20 |
 | [docs/root-studio/README.md](../docs/root-studio/README.md) | P780 Root Studio 产品文档 |
 | [docs/root-studio/TRANSITION-20261220.md](../docs/root-studio/TRANSITION-20261220.md) | P780 Root Studio 维护交接 · 2026-12-20 |
 | [docs/root-studio/VERIFICATION.md](../docs/root-studio/VERIFICATION.md) | Root Studio 实机验收摘要 |
 | [docs/root-studio/WIRELESS_ARCHITECTURE.md](../docs/root-studio/WIRELESS_ARCHITECTURE.md) | P780 独立版（移除外部 Shizuku）技术审查 |
 | [root-studio/CHANGELOG.md](../root-studio/CHANGELOG.md) | Changelog |
-| [root-studio/README.md](../root-studio/README.md) | P780 Root Studio |
+| [root-studio/README.md](../root-studio/README.md) | P780 Root Studio 1.1.0 |
 | [root-studio/docs/THIRD_PARTY_NOTICES.md](../root-studio/docs/THIRD_PARTY_NOTICES.md) | Third-party notices |
 
-## 维护与发布（8）
+## 维护与发布（9）
 
 | 文档 | 标题 |
 |---|---|
@@ -27,6 +28,7 @@
 | [docs/RELEASING.md](../docs/RELEASING.md) | 版本与发布记录 |
 | [docs/STATUS.md](../docs/STATUS.md) | P780 Root Studio 维护状态 |
 | [docs/releases/root-studio-v1.0.0.md](../docs/releases/root-studio-v1.0.0.md) | P780 Root Studio v1.0.0 |
+| [docs/releases/root-studio-v1.1.0.md](../docs/releases/root-studio-v1.1.0.md) | Root Studio 1.1.0 — In-App Root Terminal |
 | [release/README.md](../release/README.md) | 已保存的应用产物 |
 
 ## 根目录（4）
@@ -252,4 +254,10 @@
 | [evidence/analysis/boot-edl-20261026/README.md](../evidence/analysis/boot-edl-20261026/README.md) | 2026-10-26 离线复核产物 |
 | [evidence/restricted/README.md](../evidence/restricted/README.md) | 未脱敏的 P780 实机材料（需谨慎访问） |
 | [evidence/supplement/20261024/README.md](../evidence/supplement/20261024/README.md) | P780 supplemental acquisition, 2026-10-24 |
+
+## research（1）
+
+| 文档 | 标题 |
+|---|---|
+| [research/lkm-p780/kernelsu/preinit/runner/nolibc/README.md](../research/lkm-p780/kernelsu/preinit/runner/nolibc/README.md) | nolibc |
 
