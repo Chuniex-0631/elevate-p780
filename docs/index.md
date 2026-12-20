@@ -9,7 +9,7 @@
 |---|---|
 | [CHANGELOG.md](../CHANGELOG.md) | 变更记录 |
 | [CONTRIBUTING.md](../CONTRIBUTING.md) | 贡献与维护 |
-| [README.md](../README.md) | Rakuten Hand 5G · P780 研究档案 |
+| [README.md](../README.md) | P780 Root Studio <sub>by Chuniex-0631</sub> |
 | [SECURITY.md](../SECURITY.md) | 私人设备研究资料的隐私与安全 |
 
 ## app（3）
@@ -31,7 +31,7 @@
 | [archive/reports/P780_PFM_QAS_2026-10-04.md](../archive/reports/P780_PFM_QAS_2026-10-04.md) | Rakuten Hand 5G P780：QAS → Mink → PFM 研究检查点 |
 | [archive/reports/P780_TZAccess_2026-10-04.md](../archive/reports/P780_TZAccess_2026-10-04.md) | P780：TZAccessService 服务端 Java 授权链 |
 
-## docs（120）
+## docs（125）
 
 | 文档 | 标题 |
 |---|---|
@@ -56,6 +56,7 @@
 | [docs/reference/archive-protocol.md](../docs/reference/archive-protocol.md) | P780 证据归档规范 |
 | [docs/reference/evidence-integrity.md](../docs/reference/evidence-integrity.md) | P780 核心证据完整性校验（2026-10-10） |
 | [docs/reference/sources.md](../docs/reference/sources.md) | 来源、引用和可重复性 |
+| [docs/releases/root-studio-v1.0.0.md](../docs/releases/root-studio-v1.0.0.md) | P780 Root Studio v1.0.0 |
 | [docs/releases/v1.1.0.md](../docs/releases/v1.1.0.md) | v1.1.0 — 仓库结构整理版 |
 | [docs/research/apps-and-debloat.md](../docs/research/apps-and-debloat.md) | P780 ADB 应用清理与设备维护实验（历史） |
 | [docs/research/avb-attestation-alternative-20261018.md](../docs/research/avb-attestation-alternative-20261018.md) | P780 AVB 研究：无需原厂镜像的硬件证明替代路径（2026-10-18） |
@@ -155,6 +156,10 @@
 | [docs/research/tee-system-apks.md](../docs/research/tee-system-apks.md) | P780 TrustZone 白名单、JNI 访问记录及系统 APK 原件 |
 | [docs/rom/AUDIT-20261025.md](../docs/rom/AUDIT-20261025.md) | P780 ROM Release 元数据与清单审计（2026-10-25） |
 | [docs/rom/README.md](../docs/rom/README.md) | P780 ROM 内容提取包 |
+| [docs/root-studio/LKM_RESEARCH.md](../docs/root-studio/LKM_RESEARCH.md) | P780 KernelSU LKM 移植：2026-12-20 第一阶段记录 |
+| [docs/root-studio/MAINTENANCE-20261220.md](../docs/root-studio/MAINTENANCE-20261220.md) | P780 维护报告 · 2026-12-20 |
+| [docs/root-studio/VERIFICATION.md](../docs/root-studio/VERIFICATION.md) | Root Studio 实机验收摘要 |
+| [docs/root-studio/WIRELESS_ARCHITECTURE.md](../docs/root-studio/WIRELESS_ARCHITECTURE.md) | P780 独立版（移除外部 Shizuku）技术审查 |
 
 ## evidence（29）
 
@@ -195,6 +200,14 @@
 | 文档 | 标题 |
 |---|---|
 | [release/README.md](../release/README.md) | 已保存的应用产物 |
+
+## root-studio（3）
+
+| 文档 | 标题 |
+|---|---|
+| [root-studio/CHANGELOG.md](../root-studio/CHANGELOG.md) | Changelog |
+| [root-studio/README.md](../root-studio/README.md) | P780 Root Studio |
+| [root-studio/docs/THIRD_PARTY_NOTICES.md](../root-studio/docs/THIRD_PARTY_NOTICES.md) | Third-party notices |
 
 ## tools（32）
 

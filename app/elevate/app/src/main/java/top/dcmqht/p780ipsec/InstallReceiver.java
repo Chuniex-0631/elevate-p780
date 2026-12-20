@@ -14,7 +14,7 @@ public class InstallReceiver extends BroadcastReceiver {
             Intent confirm = intent.getParcelableExtra(Intent.EXTRA_INTENT);
             if (confirm != null) {
                 confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                context.startActivity(confirm);
+                openSafely(context, confirm);
             }
             return;
         }
@@ -22,6 +22,14 @@ public class InstallReceiver extends BroadcastReceiver {
                 .putInt("status", status).apply();
         Intent open = new Intent(context, MainActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        context.startActivity(open);
+        openSafely(context, open);
+    }
+
+    private static void openSafely(Context context, Intent target) {
+        try {
+            context.startActivity(target);
+        } catch (android.content.ActivityNotFoundException | SecurityException e) {
+            android.util.Log.w("Elevate", "Installer UI unavailable");
+        }
     }
 }

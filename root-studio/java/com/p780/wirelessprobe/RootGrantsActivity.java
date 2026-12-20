@@ -180,15 +180,15 @@ public final class RootGrantsActivity extends Activity {
         rowLp.topMargin = dp(8);
         box.addView(row, rowLp);
         allow.setOnClickListener(v -> {
-            RootGrantStore.Record latest = RootGrantStore.get(this, r.uid);
-            latest.state = RootBrokerProtocol.STATE_GRANTED;
-            RootGrantStore.put(this, latest);
+            if (!RootGrantStore.decide(this, r, true)) {
+                android.widget.Toast.makeText(this, "身份或记录已变化，或保存失败，请重新核对", android.widget.Toast.LENGTH_LONG).show();
+            }
             renderRecords();
         });
         deny.setOnClickListener(v -> {
-            RootGrantStore.Record latest = RootGrantStore.get(this, r.uid);
-            latest.state = RootBrokerProtocol.STATE_DENIED;
-            RootGrantStore.put(this, latest);
+            if (!RootGrantStore.decide(this, r, false)) {
+                android.widget.Toast.makeText(this, "身份或记录已变化，或保存失败，请重新核对", android.widget.Toast.LENGTH_LONG).show();
+            }
             renderRecords();
         });
         return box;

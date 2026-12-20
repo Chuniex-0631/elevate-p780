@@ -110,12 +110,11 @@ public final class MainActivity extends Activity {
                 SharedPreferences p=getSharedPreferences("p780_wireless",MODE_PRIVATE);String tok=p.getString("root_token","");
                 try{RootSession.Status st=RootSession.status(tok);if(!st.isFullRoot())throw new Exception("not root");
                     RootBrokerService.updateSessionNotification(this,"临时 Root 已激活 · 点击管理授权","rootd PID "+st.pid+" · Seccomp "+st.seccomp+" · SELinux permissive · 仅本次开机有效");}
-                catch(Exception e){WirelessFlow.setState(this,WirelessFlow.S_IDLE,"临时 Root 已随重启失效，请重新开始。");}
+                catch(Exception e){WirelessFlow.setState(this,WirelessFlow.S_IDLE,"无法验证会话状态，请检查连接。");}
             }
         });
     }
     private void render(){
-        WirelessFlow.resetIfStale(this);
         String s=WirelessFlow.state(this);if(s.isEmpty())s=WirelessFlow.S_IDLE;
         String d=WirelessFlow.detail(this);
         if(WirelessFlow.S_ROOTING.equals(s)){

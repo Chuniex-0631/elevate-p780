@@ -86,13 +86,18 @@ final class WirelessFlow {
         try{c.sendBroadcast(new Intent(ACTION_STATE).setPackage(c.getPackageName()));}catch(Exception ignored){}
     }
     static void resetIfStale(Context c){
+        android.content.SharedPreferences prefs = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        if (prefs.contains("pair_code")) prefs.edit().remove("pair_code").apply();
         String s=state(c); if(s.isEmpty())return;
         String saved=get(c,"state_boot"), now=bootId();
-        if(!now.isEmpty() && !now.equals(saved)) setState(c,S_IDLE,"设备已重启，上次临时 Root 已失效。可以从第 1 步重新开始。");
+        if(!now.isEmpty() && !saved.isEmpty() && !now.equals(saved)) {
+            prefs.edit().remove("root_token").apply();
+            setState(c,S_IDLE,"设备已重启，上次临时 Root 已失效。可以从第 1 步重新开始。");
+        }
     }
 
     static void saveAndPair(Context c,String host,int port,String code){
-        save(c,"pair_host",host);save(c,"pair_port",String.valueOf(port));save(c,"pair_code",code);
+        save(c,"pair_host",host);save(c,"pair_port",String.valueOf(port));
         startPairing(c,host,port,code);
     }
     static void startPairing(Context c,String host,int port,String code){
