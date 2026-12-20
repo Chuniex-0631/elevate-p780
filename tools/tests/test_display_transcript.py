@@ -35,6 +35,20 @@ class DisplayTests(unittest.TestCase):
     def test_settings_and_local_preview(self):
         self.run_java('StudioPreferencesTest', 'DisplayPreferences.java', 'DiagnosticSummary.java')
 
+    def test_terminal_resize_contract(self):
+        manifest = ET.parse(ROOT/'root-studio/AndroidManifest.xml')
+        ns = '{http://schemas.android.com/apk/res/android}'
+        activity, = [a for a in manifest.findall('application/activity')
+                     if a.get(ns+'name') == '.RootTerminalActivity']
+        self.assertEqual(activity.get(ns+'windowSoftInputMode'), 'adjustResize')
+        source = (JAVA/'RootTerminalActivity.java').read_text(encoding='utf8')
+        for guard in ['IME_FLAG_NO_PERSONALIZED_LEARNING', 'IME_FLAG_NO_EXTRACT_UI',
+                      'FLAG_SECURE', 'DisplayPolicy.panelLimit(', 'root.addView(entry',
+                      'controls.addView(rail', 'rows.setOrientation(direction)']:
+            self.assertIn(guard, source)
+        for view in ('rail', 'rows', 'title', 'chipRow', 'tools', 'entry', 'status'):
+            self.assertNotIn(view + '.setVisibility(', source)
+
     def test_view_cleanup(self):
         source = (JAVA/'RootTerminalActivity.java').read_text(encoding='utf8')
         for guard in ['transcript.dispose()', 'page != transcript', 'id != displayId',

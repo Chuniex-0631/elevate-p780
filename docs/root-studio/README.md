@@ -3,6 +3,7 @@
 [当前状态](../STATUS.md) · [下一轮维护](../NEXT_STEPS.md) · [源码目录](../../root-studio/) · [产品变更记录](../../root-studio/CHANGELOG.md)
 
 | 时间范围 | 内容 |
+| 1.2.2 开发中 | [终端布局与软键盘回归清单](TERMINAL-LAYOUT-1.2.2.md) |
 |---|---|
 | 1.2.1 已发布 | [变更与实机验收](UI-1.2.1.md) · [发布说明](../releases/root-studio-v1.2.1.md) · [设置交互原型](settings-1.2.1.html) |
 | 1.2.0 历史发布 | [设置和本地诊断预览](PLAN-1.2.0.md) · [回归记录](REGRESSION-1.2.0.md) · [实机验收](VERIFY-1.2.0.md) · [发布说明](../releases/root-studio-v1.2.0.md) |

@@ -13,6 +13,13 @@ final class DisplayPolicy {
         return heightDp < 440;
     }
 
+    // Pixels after padding, gaps and the input row. Keep a usable header
+    // and a readable output pane, sharing the space in very short windows.
+    static int panelLimit(int space, int header, int output) {
+        if (space <= 0) return 0;
+        return Math.max(Math.min(header, space / 2), space - output);
+    }
+
     static boolean showPrompt(float widthDp, float fontScale) {
         return widthDp >= 360 && fontScale <= 1.2f;
     }

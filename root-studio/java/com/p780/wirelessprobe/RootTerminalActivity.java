@@ -55,34 +55,89 @@ public final class RootTerminalActivity extends Activity {
         getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
         display = StudioDisplay.read(this);
         colors = StudioDisplay.apply(this, display);
-        LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(colors.background);
-        root.setPadding(dp(14),dp(14),dp(14),dp(12));
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(colors.background);
+        root.setPadding(dp(10), 0, dp(10), dp(4));
+        final int entryHeight = dp(56);
+        final int gap = dp(4);
+        HorizontalScrollView rail = new HorizontalScrollView(this);
+        rail.setScrollbarFadingEnabled(false);
+        LinearLayout rows = new LinearLayout(this);
+        rail.addView(rows);
+        LinearLayout tools = new LinearLayout(this);
+        LinearLayout.LayoutParams toolSize = new LinearLayout.LayoutParams(-2, -2);
 
-        LinearLayout head=new LinearLayout(this);head.setOrientation(LinearLayout.HORIZONTAL);head.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title=new TextView(this);title.setText("终端");title.setTextColor(colors.accent);title.setTextSize(18);title.setTypeface(Typeface.MONOSPACE,Typeface.BOLD);title.setLetterSpacing(.12f);
-        head.addView(title,new LinearLayout.LayoutParams(0,-2,1));
-        Button close=btn("返回",colors.button,colors.text);head.addView(close,new LinearLayout.LayoutParams(-2,-2));
-        root.addView(head);
-        status=new TextView(this);status.setText("● 正在连接 root shell…");status.setTextColor(colors.warning);status.setTextSize(12);status.setTypeface(Typeface.MONOSPACE);
-        LinearLayout.LayoutParams slp=new LinearLayout.LayoutParams(-1,-2);slp.topMargin=dp(3);slp.bottomMargin=dp(8);root.addView(status,slp);
+        // adjustResize already accounts for the IME. Bound only the upper
+        // panel, leaving the input outside both vertical scroll containers.
+        ScrollView panel = new ScrollView(this) {
+            @Override protected void onMeasure(int widthSpec, int heightSpec) {
+                if (MeasureSpec.getMode(heightSpec) != MeasureSpec.UNSPECIFIED) {
+                    int available = MeasureSpec.getSize(heightSpec);
+                    float density = getResources().getDisplayMetrics().density;
+                    boolean compact = DisplayPolicy.compactHeight(available / density);
+                    int direction = compact ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL;
+                    if (rows.getOrientation() != direction) {
+                        rows.setOrientation(direction);
+                        toolSize.width = compact ? LayoutParams.WRAP_CONTENT : LayoutParams.MATCH_PARENT;
+                        tools.setLayoutParams(toolSize);
+                        rail.scrollTo(0, 0);
+                        scrollTo(0, 0);
+                    }
+                    int limit = DisplayPolicy.panelLimit(available - entryHeight - 2 * gap,
+                            dp(48), dp(compact ? 88 : 160));
+                    heightSpec = MeasureSpec.makeMeasureSpec(limit, MeasureSpec.AT_MOST);
+                }
+                super.onMeasure(widthSpec, heightSpec);
+            }
+        };
+        panel.setScrollbarFadingEnabled(false);
+        LinearLayout controls = new LinearLayout(this);
+        controls.setOrientation(LinearLayout.VERTICAL);
+        panel.addView(controls, new ScrollView.LayoutParams(-1, -2));
+        root.addView(panel, new LinearLayout.LayoutParams(-1, -2));
 
-        HorizontalScrollView chips=new HorizontalScrollView(this);chips.setHorizontalScrollBarEnabled(false);
-        LinearLayout chipRow=new LinearLayout(this);chipRow.setOrientation(LinearLayout.HORIZONTAL);chips.addView(chipRow);
+        LinearLayout head = new LinearLayout(this);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        TextView title = new TextView(this);
+        title.setText("终端");
+        title.setTextColor(colors.accent);
+        title.setTextSize(18);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        head.addView(title);
+        status = new TextView(this);
+        status.setText("● 正在连接 root shell…");
+        status.setTextColor(colors.warning);
+        status.setTextSize(13);
+        status.setGravity(Gravity.CENTER_VERTICAL);
+        status.setPadding(dp(10), 0, dp(6), 0);
+        status.setMinHeight(dp(48));
+        status.setSingleLine();
+        status.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        status.setOnClickListener(v -> new android.app.AlertDialog.Builder(this)
+                .setTitle("终端状态").setMessage(status.getText())
+                .setPositiveButton("关闭", null).show());
+        head.addView(status, new LinearLayout.LayoutParams(0, -2, 1));
+        Button close = btn("返回", colors.button, colors.text);
+        head.addView(close);
+        controls.addView(head);
+        panel.addOnLayoutChangeListener((v, l, t, r, bottom, ol, ot, or, ob) -> {
+            boolean overflow = controls.getHeight() > bottom - t;
+            String label = overflow ? "终端 ↕" : "终端";
+            if (!label.contentEquals(title.getText())) {
+                title.setText(label);
+                title.setContentDescription(overflow ? "终端，上下滑动查看工具与提示" : "终端");
+            }
+        });
+        controls.addView(rail, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout chipRow = new LinearLayout(this);
+        rows.addView(chipRow, new LinearLayout.LayoutParams(-2, -2));
         String[][] quick={{"身份","id"},{"权限","getenforce"},{"内核","uname -a"},{"启动 ID","cat /proc/sys/kernel/random/boot_id"},{"进程","ps -A | head -n 12"},{"存储","df -h /data"},{"临时目录","ls -la /data/local/tmp"}};
         for(String[] q:quick){
             Button qb=btn(q[0],colors.button,colors.accent);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,-2);lp.rightMargin=dp(7);chipRow.addView(qb,lp);
             qb.setOnClickListener(v->submit(q[1],true));
         }
-        root.addView(chips,new LinearLayout.LayoutParams(-1,-2));
-
-        HorizontalScrollView toolStrip = new HorizontalScrollView(this);
-        toolStrip.setFillViewport(true);
-        LinearLayout tools = new LinearLayout(this);
-        tools.setOrientation(LinearLayout.HORIZONTAL);
-        toolStrip.addView(tools);
-        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(-1, -2);
-        tlp.topMargin = dp(7);
-        root.addView(toolStrip, tlp);
+        rows.addView(tools, toolSize);
         Button clear=btn("清屏",colors.button,colors.text),copy=btn("复制输出",colors.button,colors.text),reconnect=btn("重连",colors.button,colors.text),close2=btn("请求退出",colors.button,colors.error);
         for(Button x:new Button[]{clear,copy,reconnect,close2}){LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,-2,1f);lp.rightMargin=dp(5);tools.addView(x,lp);}
         clear.setOnClickListener(v -> new android.app.AlertDialog.Builder(this)
@@ -112,6 +167,15 @@ public final class RootTerminalActivity extends Activity {
         close.setOnClickListener(v->finish());
 
         scroll=new ScrollView(this);scroll.setFillViewport(true);
+        scroll.addOnLayoutChangeListener((v, l, t, r, btm, oldL, oldT, oldR, oldB) -> {
+            int oldHeight = oldB - oldT;
+            if (oldHeight <= 0 || btm - t >= oldHeight) return;
+            int oldBottom = scroll.getScrollY() + oldHeight - scroll.getPaddingBottom();
+            if (display.shouldFollow(output.getBottom() <= oldBottom)) {
+                scroll.removeCallbacks(followBottom);
+                scroll.post(followBottom);
+            }
+        });
         scroll.setOnTouchListener((v, event) -> {
             scroll.removeCallbacks(followBottom);
             return false;
@@ -119,13 +183,13 @@ public final class RootTerminalActivity extends Activity {
         scroll.setBackground(bg(colors.surface,14));scroll.setPadding(dp(2),dp(2),dp(2),dp(2));
         output=new TextView(this);output.setText(header());output.setTextColor(colors.text);output.setTextSize(display.textSp);output.setTypeface(Typeface.MONOSPACE);output.setTextIsSelectable(false);
         output.setPadding(dp(12),dp(12),dp(12),dp(12));output.setLineSpacing(0,1.12f);scroll.addView(output,new ScrollView.LayoutParams(-1,-2));
-        LinearLayout.LayoutParams olp=new LinearLayout.LayoutParams(-1,0,1f);olp.topMargin=dp(8);root.addView(scroll,olp);
+        LinearLayout.LayoutParams olp=new LinearLayout.LayoutParams(-1,0,1f);olp.topMargin=gap;root.addView(scroll,olp);
 
         LinearLayout entry=new LinearLayout(this);entry.setOrientation(LinearLayout.HORIZONTAL);entry.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout.LayoutParams elp=new LinearLayout.LayoutParams(-1,dp(56));elp.topMargin=dp(8);root.addView(entry,elp);
+        LinearLayout.LayoutParams elp=new LinearLayout.LayoutParams(-1,entryHeight);elp.topMargin=gap;root.addView(entry,elp);
         TextView prompt=new TextView(this);prompt.setText("root@p780 #");prompt.setTextColor(colors.success);prompt.setTextSize(12);prompt.setTypeface(Typeface.MONOSPACE);prompt.setPadding(dp(4),0,dp(6),0);entry.addView(prompt);
         input=new EditText(this);input.setHint("输入 root 命令…");input.setHintTextColor(colors.muted);input.setTextColor(colors.text);input.setTextSize(14);input.setSingleLine(true);input.setTypeface(Typeface.MONOSPACE);
-        input.setBackground(bg(colors.inset,10));input.setPadding(dp(12),0,dp(12),0);input.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);input.setImeOptions(EditorInfo.IME_ACTION_SEND | EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
+        input.setBackground(bg(colors.inset,10));input.setPadding(dp(12),0,dp(12),0);input.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);input.setImeOptions(EditorInfo.IME_ACTION_SEND | EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
         input.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
         entry.addView(input,new LinearLayout.LayoutParams(0,-1,1f));
         Button run=btn("运行",colors.success,colors.onAccent);LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(dp(72),-1);rp.leftMargin=dp(7);entry.addView(run,rp);
@@ -134,13 +198,10 @@ public final class RootTerminalActivity extends Activity {
         privacy.setText("退出终端不会恢复系统权限。请勿分享敏感输出。");
         privacy.setTextColor(colors.muted);
         privacy.setTextSize(13);
-        privacy.setPadding(dp(2), dp(8), dp(2), 0);
-        root.addView(privacy, new LinearLayout.LayoutParams(-1,-2));
+        privacy.setPadding(dp(2), dp(4), dp(2), dp(4));
+        controls.addView(privacy, new LinearLayout.LayoutParams(-1,-2));
         root.addOnLayoutChangeListener((v,left,top,right,bottom,ol,ot,oldRight,ob) -> {
             float density = getResources().getDisplayMetrics().density;
-            boolean compact = DisplayPolicy.compactHeight((bottom - top) / density);
-            chips.setVisibility(compact ? View.GONE : View.VISIBLE);
-            title.setVisibility(compact ? View.GONE : View.VISIBLE);
             prompt.setVisibility(DisplayPolicy.showPrompt((right - left) / density,
                     getResources().getConfiguration().fontScale) ? View.VISIBLE : View.GONE);
         });
