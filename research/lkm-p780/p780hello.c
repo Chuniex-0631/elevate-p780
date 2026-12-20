@@ -36,7 +36,7 @@ static void scan(const char *tag, unsigned long long ks, unsigned long long ke,
         name = (const char *)namep;
         if (!wanted_has(name)) continue;
         rel = *(volatile int *)(cs + i * 4);
-        crc = (unsigned int)((cs + i * 4) + (long long)rel);
+        crc = *(volatile unsigned int *)((unsigned long long)(cs + i * 4) + (long long)rel);
         printk("P780CRC %s %08x %s\n", tag, crc, name);
     }
 }
