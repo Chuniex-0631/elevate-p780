@@ -1,0 +1,35 @@
+"""Run the isolated, Android-independent display tests."""
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+JAVA = ROOT / 'root-studio/java/com/p780/wirelessprobe'
+
+
+class DisplayTests(unittest.TestCase):
+    def test_text_buffer(self):
+        if not shutil.which('java'):
+            self.skipTest('Java is unavailable')
+        if shutil.which('javac'):
+            compiler = ['javac']
+        elif 'jdk.compiler@' in subprocess.run(
+                ['java', '--list-modules'], capture_output=True, text=True).stdout:
+            compiler = ['java', '-m', 'jdk.compiler/com.sun.tools.javac.Main']
+        else:
+            self.skipTest('Java compiler unavailable')
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run([*compiler, '-encoding', 'UTF-8', '-d', output,
+                            JAVA/'DisplayTranscript.java', ROOT/'tools/tests/DisplayTranscriptTest.java'],
+                           timeout=45, check=True)
+            subprocess.run(['java', '-cp', output, 'com.p780.wirelessprobe.DisplayTranscriptTest'],
+                           timeout=15, check=True)
+
+    def test_view_cleanup(self):
+        source = (JAVA/'RootTerminalActivity.java').read_text(encoding='utf8')
+        for guard in ['transcript.dispose()', 'page != transcript', 'id != displayId',
+                      'main.removeCallbacksAndMessages(null)', 'scroll.removeCallbacks(followBottom)']:
+            self.assertIn(guard, source)
+        self.assertNotIn('new String(buf,0,n', source)

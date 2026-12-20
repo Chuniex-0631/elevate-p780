@@ -1,0 +1,58 @@
+package com.p780.wirelessprobe;
+
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.concurrent.atomic.AtomicInteger;
+
+public final class DisplayTranscriptTest {
+    private static void check(boolean ok, String label) {
+        if (!ok) throw new AssertionError(label);
+    }
+
+    private static String fill(int n) {
+        char[] chars = new char[n];
+        Arrays.fill(chars, 'x');
+        return new String(chars);
+    }
+
+    public static void main(String[] args) throws Exception {
+        String source = fill(4095) + "🐋中文\n苒" + fill(4093) + "🚀";
+        for (int step : new int[]{1, 2, 3, 4096, 8192}) {
+            ByteArrayInputStream input = new ByteArrayInputStream(source.getBytes(StandardCharsets.UTF_8)) {
+                public synchronized int read(byte[] b, int off, int len) {
+                    return super.read(b, off, Math.min(step, len));
+                }
+            };
+            StringBuilder result = new StringBuilder();
+            DisplayTranscript.readText(input, part -> {
+                check(!Character.isHighSurrogate(part.charAt(part.length()-1)), "split emoji");
+                result.append(part);
+            });
+            check(source.contentEquals(result), "UTF-8 chunk " + step);
+        }
+
+        DisplayTranscript old = new DisplayTranscript();
+        check(old.append("before"), "first notification");
+        check(!old.append(" clear"), "coalesce notification");
+        old.dispose();
+        check(!old.append("late") && old.takeSnapshot() == null, "late update after clear");
+        DisplayTranscript current = new DisplayTranscript();
+        current.append(fill(31000) + "🐋" + fill(149999));
+        String cut = current.takeSnapshot();
+        check(cut.equals(fill(149999)), "truncate without low surrogate");
+        check(current.append("next"), "resume notification");
+        check(current.takeSnapshot().endsWith("next"), "snapshot");
+
+        DisplayTranscript batch = new DisplayTranscript();
+        AtomicInteger notifications = new AtomicInteger();
+        Runnable task = () -> {
+            for (int i=0; i<5000; i++) if (batch.append("文")) notifications.incrementAndGet();
+        };
+        Thread thread = new Thread(task);
+        thread.start();
+        task.run();
+        thread.join();
+        check(notifications.get() == 1 && batch.takeSnapshot().length() == 10000, "concurrent batch");
+    }
+}

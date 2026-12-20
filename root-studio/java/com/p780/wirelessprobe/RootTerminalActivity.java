@@ -34,7 +34,9 @@ public final class RootTerminalActivity extends Activity {
             CYAN=Color.rgb(76,201,240), MUTED=Color.rgb(129,153,170), GOLD=Color.rgb(255,203,88);
     private final Handler main=new Handler(Looper.getMainLooper());
     private final ExecutorService io=Executors.newSingleThreadExecutor();
-    private final StringBuilder transcript=new StringBuilder();
+    private volatile DisplayTranscript transcript = new DisplayTranscript();
+    private volatile boolean destroyed;
+    private volatile long displayId;
     private TextView status, output;
     private EditText input;
     private ScrollView scroll;
@@ -77,7 +79,7 @@ public final class RootTerminalActivity extends Activity {
         LinearLayout tools=new LinearLayout(this);tools.setOrientation(LinearLayout.HORIZONTAL);LinearLayout.LayoutParams tlp=new LinearLayout.LayoutParams(-1,dp(42));tlp.topMargin=dp(7);root.addView(tools,tlp);
         Button clear=btn("清屏",LINE,TEXT),copy=btn("复制输出",LINE,TEXT),reconnect=btn("重连",LINE,TEXT),close2=btn("退出终端",Color.rgb(54,31,36),Color.rgb(255,170,180));
         for(Button x:new Button[]{clear,copy,reconnect,close2}){LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-1,1f);lp.rightMargin=dp(5);tools.addView(x,lp);}
-        clear.setOnClickListener(v->{transcript.setLength(0);setOutput(header());});
+        clear.setOnClickListener(v -> resetDisplay());
         copy.setOnClickListener(v -> {
             final CharSequence snapshot = output.getText().toString();
             new android.app.AlertDialog.Builder(this)
@@ -113,29 +115,75 @@ public final class RootTerminalActivity extends Activity {
     }
 
     private String header(){return "P780 Root Studio · ROOT TERMINAL\n────────────────────────────\n临时 Root · 仅本次开机有效\n输入命令后按回车或“运行”。\n\n";}
-    private void setOutput(String s){output.setText(s);scroll.post(()->scroll.fullScroll(View.FOCUS_DOWN));}
-    private void append(String s){if(s==null||s.isEmpty())return;transcript.append(s);if(transcript.length()>180000)transcript.delete(0,transcript.length()-150000);main.post(()->{setOutput(transcript.toString());});}
-    private void setStatus(String s,int c){main.post(()->{status.setText(s);status.setTextColor(c);});}
-    private void toast(String s){main.post(()->status.setText("● "+s));}
+    private final Runnable followBottom = () -> {
+        if (!destroyed) scroll.fullScroll(View.FOCUS_DOWN);
+    };
+
+    private void resetDisplay() {
+        transcript.dispose();
+        scroll.removeCallbacks(followBottom);
+        DisplayTranscript fresh = new DisplayTranscript();
+        fresh.append(header());
+        output.setText(fresh.takeSnapshot());
+        transcript = fresh;
+    }
+
+    private void append(DisplayTranscript page, String part) {
+        if (!page.append(part)) return;
+        main.postDelayed(() -> {
+            if (destroyed || page != transcript) return;
+            String snapshot = page.takeSnapshot();
+            if (snapshot == null) return;
+            boolean follow = !scroll.canScrollVertically(1);
+            output.setText(snapshot);
+            scroll.removeCallbacks(followBottom);
+            if (follow) scroll.post(followBottom);
+        }, 50);
+    }
+
+    private void append(String part) { append(transcript, part); }
+
+    private void setStatus(long id, String message, int color) {
+        main.post(() -> {
+            if (destroyed || id != displayId) return;
+            status.setText(message);
+            status.setTextColor(color);
+        });
+    }
+
+    private void toast(String message) {
+        main.post(() -> { if (!destroyed) status.setText("● " + message); });
+    }
 
     private void connect(){
+        final long id = ++displayId;
+        resetDisplay();
+        final DisplayTranscript initial = transcript;
         final String token=getSharedPreferences("p780_wireless",MODE_PRIVATE).getString("root_token","");
-        setStatus("● 正在连接 root shell…",GOLD);
+        setStatus(id, "● 正在连接 root shell…",GOLD);
         io.execute(()->{
             try{
                 RootSession.Status st=RootSession.status(token);if(!st.isFullRoot())throw new Exception("临时 Root 未激活或已随重启失效");
                 LocalSocket s=RootSession.openShell(token);InputStream in=s.getInputStream();OutputStream out=s.getOutputStream();
                 synchronized(this){shell=s;shellOut=out;open=true;}
-                main.post(()->{transcript.setLength(0);transcript.append(header()).append("uid=0(root)  ·  rootd PID ").append(st.pid).append("\n已连接安全 root shell。\n\n");setOutput(transcript.toString());input.requestFocus();});
-                setStatus("● 已连接 · uid=0(root) · "+st.context+" · PID "+st.pid,GREEN);
+                append(initial, "已连接 · PID " + st.pid + "\n\n");
+                main.post(() -> { if (!destroyed && initial == transcript) input.requestFocus(); });
+                setStatus(id, "● 已连接 · uid=0(root) · "+st.context+" · PID "+st.pid,GREEN);
                 new Thread(()->{
                     try{
-                        byte[] buf=new byte[4096];int n;
-                        while((n=in.read(buf))>0)append(new String(buf,0,n,StandardCharsets.UTF_8));
-                        if(open){open=false;setStatus("● root shell 已结束 · 点“重连”开始新会话",MUTED);append("\n[shell 已结束]\n");}
-                    }catch(Throwable e){open=false;setStatus("● root shell 读取结束 · "+e.getMessage(),MUTED);}
+                        DisplayTranscript.readText(in, part -> {
+                            DisplayTranscript page = transcript;
+                            if (!destroyed && id == displayId) append(page, part);
+                        });
+                        DisplayTranscript page = transcript;
+                        if (!destroyed && id == displayId && open) {
+                            open = false;
+                            setStatus(id, "● 终端已结束", MUTED);
+                            append(page, "\n[终端已结束]\n");
+                        }
+                    }catch(Throwable e){if (id != displayId || destroyed) return; open=false;setStatus(id, "● root shell 读取结束 · "+e.getMessage(),MUTED);}
                 },"P780TerminalReader").start();
-            }catch(Throwable e){open=false;setStatus("● 无法连接 root 终端 · "+e.getMessage(),Color.rgb(248,113,113));}
+            }catch(Throwable e){if (id != displayId || destroyed) return; open=false;setStatus(id, "● 无法连接 root 终端 · "+e.getMessage(),Color.rgb(248,113,113));}
         });
     }
 
@@ -148,5 +196,14 @@ public final class RootTerminalActivity extends Activity {
     }
     private void send(String cmd){submit(cmd,true);}
     private void closeShell(){open=false;synchronized(this){try{if(shell!=null)shell.close();}catch(Throwable ignored){}shell=null;shellOut=null;}}
-    @Override protected void onDestroy(){open=false;closeShell();io.shutdownNow();super.onDestroy();}
+    @Override protected void onDestroy() {
+        destroyed = true;
+        displayId++;
+        transcript.dispose();
+        main.removeCallbacksAndMessages(null);
+        scroll.removeCallbacks(followBottom);
+        closeShell();
+        io.shutdownNow();
+        super.onDestroy();
+    }
 }
