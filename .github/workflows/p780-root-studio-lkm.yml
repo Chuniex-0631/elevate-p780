@@ -91,6 +91,20 @@ jobs:
             llvm-objdump -h lkm-out/p780hello-cfi.ko | grep -E 'cfi|plt|this_module|versions|init.text' || true
           fi
 
+      - name: First KernelSU 5.4-to-P780 build diagnostic
+        run: |
+          mkdir -p ksu-src
+          cp -a research/lkm-p780/kernelsu/. ksu-src/
+          cp ksu-src/Kbuild ksu-src/Makefile
+          make -C linux M="$PWD/ksu-src" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CLANG_TRIPLE=aarch64-linux-gnu- CC=clang LD=ld.lld AR=llvm-ar NM=llvm-nm \
+            OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip LLVM_IAS=1 \
+            KCFLAGS="-ffixed-x18 -fsanitize=shadow-call-stack -flto=thin -fsplit-lto-unit -fvisibility=default -fsanitize=cfi -fno-sanitize-cfi-canonical-jump-tables -fno-sanitize-blacklist -fsanitize-cfi-cross-dso" \
+            modules > research/lkm-p780/ksu-build.log 2>&1 || true
+          echo "=== KernelSU build diagnostics ==="
+          grep -E 'error:|fatal error:|Error [0-9]|undefined symbol|No such file' research/lkm-p780/ksu-build.log | head -n 120 || true
+          tail -n 80 research/lkm-p780/ksu-build.log || true
+          find ksu-src -maxdepth 2 -name '*.ko' -o -name '*.o' | head -n 25 || true
+
       - name: Upload LKM build diagnostics
         if: always()
         uses: actions/upload-artifact@v4
@@ -98,6 +112,7 @@ jobs:
           name: p780-root-studio-lkm-build-${{ github.run_id }}
           path: |
             research/lkm-p780/*.log
+            ksu-src/kernelsu.ko
             lkm-out/*.ko
             lkm-out/*.mod.c
             lkm-out/*.o
