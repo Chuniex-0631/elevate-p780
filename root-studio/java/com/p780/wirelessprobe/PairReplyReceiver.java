@@ -7,11 +7,13 @@ import android.app.RemoteInput;
 import android.os.Bundle;
 import android.util.Log;
 
-/** Handles notification direct reply (RemoteInput) and explicit test broadcasts. */
+/** Handles notification direct reply (RemoteInput) and internal pairing requests. */
 public final class PairReplyReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context c, Intent intent){
-        final PendingResult pending=goAsync();
         final String action=intent.getAction()==null?"":intent.getAction();
+        if (!"com.p780.wirelessprobe.DO_PAIR".equals(action)
+                && !"com.p780.wirelessprobe.REPLY_CODE".equals(action)) return;
+        final PendingResult pending=goAsync();
         if("com.p780.wirelessprobe.DO_PAIR".equals(action)){
             final String host=intent.getStringExtra("host"),code=intent.getStringExtra("code");
             final int port=intent.getIntExtra("port",0);
@@ -24,7 +26,6 @@ public final class PairReplyReceiver extends BroadcastReceiver {
         final String code=cs==null?"":cs.toString().trim();
         final String host=WirelessFlow.get(c,"pair_host");
         final int port=parse(WirelessFlow.get(c,"pair_port"));
-        Log.i(WirelessFlow.TAG,"NOTIFICATION_REPLY codeLen="+code.length()+" endpoint="+host+":"+port);
         run(c,pending,host,port,code);
     }
     private static int parse(String s){try{return Integer.parseInt(s);}catch(Exception e){return 0;}}
@@ -32,11 +33,11 @@ public final class PairReplyReceiver extends BroadcastReceiver {
         new Thread(()->{
             try{
                 if(host==null||host.isEmpty()||port<=0||code==null||code.length()!=6)throw new Exception("invalid discovered endpoint or code");
-                WirelessFlow.showStatus(c,WirelessFlow.NOTIFY_PAIR,"正在配对无线调试",host+":"+port);
+                WirelessFlow.showStatus(c,WirelessFlow.NOTIFY_PAIR,"正在配对无线调试","请在本机确认配对状态");
                 new PairRunner(c).run(host,port,code);
                 WirelessFlow.onPaired(c);
             }catch(Throwable t){
-                Log.e(WirelessFlow.TAG,"AUTO_PAIR_FAIL "+t,t);WirelessFlow.onPairFailed(c,String.valueOf(t.getMessage()));
+                Log.e(WirelessFlow.TAG,"AUTO_PAIR_FAIL "+t.getClass().getSimpleName());WirelessFlow.onPairFailed(c,"请检查配对请求是否仍有效");
             }finally{pending.finish();}
         },"p780-auto-pair").start();
     }

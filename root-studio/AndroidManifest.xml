@@ -2,15 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.p780.wirelessprobe">
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <application android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:label="P780 Root Studio" android:theme="@android:style/Theme.Material.NoActionBar">
-        <receiver android:name=".PairReceiver" android:exported="true" />
-        <receiver android:name=".AdbReceiver" android:exported="true" />
-        <receiver android:name=".PairReplyReceiver" android:exported="true">
-            <intent-filter>
-                <action android:name="com.p780.wirelessprobe.DO_PAIR" />
-                <action android:name="com.p780.wirelessprobe.REPLY_CODE" />
-            </intent-filter>
-        </receiver>
+    <application android:allowBackup="false" android:fullBackupContent="false" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:label="P780 Root Studio" android:theme="@android:style/Theme.Material.NoActionBar">
+        <receiver android:name=".AdbReceiver" android:exported="false" />
+        <receiver android:name=".PairReplyReceiver" android:exported="false" />
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

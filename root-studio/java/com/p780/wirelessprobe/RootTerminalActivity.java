@@ -3,7 +3,6 @@ package com.p780.wirelessprobe;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
-import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -53,6 +52,7 @@ public final class RootTerminalActivity extends Activity {
 
     @Override protected void onCreate(Bundle b){
         super.onCreate(b);
+        getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
         getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);
         LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(BG);
         root.setPadding(dp(14),dp(14),dp(14),dp(12));
@@ -75,16 +75,27 @@ public final class RootTerminalActivity extends Activity {
         root.addView(chips,new LinearLayout.LayoutParams(-1,dp(44)));
 
         LinearLayout tools=new LinearLayout(this);tools.setOrientation(LinearLayout.HORIZONTAL);LinearLayout.LayoutParams tlp=new LinearLayout.LayoutParams(-1,dp(42));tlp.topMargin=dp(7);root.addView(tools,tlp);
-        Button clear=btn("清屏",LINE,TEXT),copy=btn("复制输出",LINE,TEXT),reconnect=btn("重连",LINE,TEXT),close2=btn("退出会话",Color.rgb(54,31,36),Color.rgb(255,170,180));
+        Button clear=btn("清屏",LINE,TEXT),copy=btn("复制输出",LINE,TEXT),reconnect=btn("重连",LINE,TEXT),close2=btn("退出终端",Color.rgb(54,31,36),Color.rgb(255,170,180));
         for(Button x:new Button[]{clear,copy,reconnect,close2}){LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-1,1f);lp.rightMargin=dp(5);tools.addView(x,lp);}
         clear.setOnClickListener(v->{transcript.setLength(0);setOutput(header());});
-        copy.setOnClickListener(v->{ClipboardManager cm=(ClipboardManager)getSystemService(Context.CLIPBOARD_SERVICE);cm.setPrimaryClip(ClipData.newPlainText("P780 Root Terminal",transcript.toString()));status.setText("● 输出已复制到剪贴板");});
+        copy.setOnClickListener(v -> {
+            final CharSequence snapshot = output.getText().toString();
+            new android.app.AlertDialog.Builder(this)
+                    .setTitle("复制当前终端内容？")
+                    .setMessage("内容可能包含设备标识或凭据。其他应用可能读取系统剪贴板。")
+                    .setNegativeButton("取消", null)
+                    .setPositiveButton("确认复制", (dialog, which) -> {
+                        ClipboardManager cm = getSystemService(ClipboardManager.class);
+                        cm.setPrimaryClip(ClipData.newPlainText("Terminal", snapshot));
+                        toast("已复制选定的内容");
+                    }).show();
+        });
         reconnect.setOnClickListener(v->{closeShell();connect();});
         close2.setOnClickListener(v->{send("exit");});
         close.setOnClickListener(v->finish());
 
         scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setBackground(bg(PANEL,14));scroll.setPadding(dp(2),dp(2),dp(2),dp(2));
-        output=new TextView(this);output.setText(header());output.setTextColor(TEXT);output.setTextSize(13);output.setTypeface(Typeface.MONOSPACE);output.setTextIsSelectable(true);
+        output=new TextView(this);output.setText(header());output.setTextColor(TEXT);output.setTextSize(13);output.setTypeface(Typeface.MONOSPACE);output.setTextIsSelectable(false);
         output.setPadding(dp(12),dp(12),dp(12),dp(12));output.setLineSpacing(0,1.12f);scroll.addView(output,new ScrollView.LayoutParams(-1,-2));
         LinearLayout.LayoutParams olp=new LinearLayout.LayoutParams(-1,0,1f);olp.topMargin=dp(8);root.addView(scroll,olp);
 
@@ -92,11 +103,12 @@ public final class RootTerminalActivity extends Activity {
         LinearLayout.LayoutParams elp=new LinearLayout.LayoutParams(-1,dp(56));elp.topMargin=dp(8);root.addView(entry,elp);
         TextView prompt=new TextView(this);prompt.setText("root@p780 #");prompt.setTextColor(GREEN);prompt.setTextSize(12);prompt.setTypeface(Typeface.MONOSPACE);prompt.setPadding(dp(4),0,dp(6),0);entry.addView(prompt);
         input=new EditText(this);input.setHint("输入 root 命令…");input.setHintTextColor(MUTED);input.setTextColor(TEXT);input.setTextSize(14);input.setSingleLine(true);input.setTypeface(Typeface.MONOSPACE);
-        input.setBackground(bg(Color.rgb(9,20,29),10));input.setPadding(dp(12),0,dp(12),0);input.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);input.setImeOptions(EditorInfo.IME_ACTION_SEND);
+        input.setBackground(bg(Color.rgb(9,20,29),10));input.setPadding(dp(12),0,dp(12),0);input.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);input.setImeOptions(EditorInfo.IME_ACTION_SEND | EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
+        input.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
         entry.addView(input,new LinearLayout.LayoutParams(0,-1,1f));
         Button run=btn("运行",GREEN,Color.rgb(4,30,18));LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(dp(72),-1);rp.leftMargin=dp(7);entry.addView(run,rp);
         run.setOnClickListener(v->submit(input.getText().toString(),true));input.setOnEditorActionListener((v,a,event)->{if(a==EditorInfo.IME_ACTION_SEND||a==EditorInfo.IME_ACTION_DONE){submit(input.getText().toString(),true);return true;}return false;});
-        root.addView(new TextView(this){{setText("rootd 令牌仅保存在本 App；此终端不向第三方 App 授权。");setTextColor(MUTED);setTextSize(11);setPadding(dp(2),dp(8),dp(2),0);}},new LinearLayout.LayoutParams(-1,-2));
+        root.addView(new TextView(this){{setText("退出终端不会恢复系统权限。请勿分享含敏感信息的输出。");setTextColor(MUTED);setTextSize(11);setPadding(dp(2),dp(8),dp(2),0);}},new LinearLayout.LayoutParams(-1,-2));
         setContentView(root);connect();
     }
 

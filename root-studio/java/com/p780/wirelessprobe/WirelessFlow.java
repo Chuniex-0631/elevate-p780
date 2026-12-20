@@ -47,28 +47,28 @@ final class WirelessFlow {
         listener=new NsdManager.DiscoveryListener(){
             public void onDiscoveryStarted(String t){log("PAIR_DISCOVERY_STARTED "+t);}
             public void onServiceFound(NsdServiceInfo info){
-                log("PAIR_SERVICE_FOUND "+info.getServiceName());
+                log("PAIR_SERVICE_FOUND");
                 try{nsd.resolveService(info,resolver=new NsdManager.ResolveListener(){
                     public void onResolveFailed(NsdServiceInfo s,int e){log("PAIR_RESOLVE_FAIL "+e);}
                     public void onServiceResolved(NsdServiceInfo s){
                         InetAddress a=s.getHost();int port=s.getPort();
                         String host=a==null?"":a.getHostAddress();
-                        log("PAIR_SERVICE_RESOLVED "+host+":"+port);
+                        log("PAIR_SERVICE_RESOLVED");
                         if(!host.isEmpty()&&port>0){
                             save(c,"pair_host",host);save(c,"pair_port",String.valueOf(port));
                             setState(c,S_AWAITING_CODE,"已发现 "+host+":"+port+"，请从通知栏输入系统显示的 6 位配对码");
                             notificationPrompt(c,host,port);
                         }
                     }
-                });}catch(Exception e){log("PAIR_RESOLVE_EX "+e);}
+                });}catch(Exception e){log("PAIR_RESOLVE_EX "+e.getClass().getSimpleName());}
             }
-            public void onServiceLost(NsdServiceInfo s){log("PAIR_SERVICE_LOST "+s.getServiceName());}
+            public void onServiceLost(NsdServiceInfo s){log("PAIR_SERVICE_LOST");}
             public void onDiscoveryStopped(String t){log("PAIR_DISCOVERY_STOPPED "+t);}
             public void onStartDiscoveryFailed(String t,int e){log("PAIR_START_FAIL "+e);}
             public void onStopDiscoveryFailed(String t,int e){log("PAIR_STOP_FAIL "+e);}
         };
         try{nsd.discoverServices("_adb-tls-pairing._tcp.",NsdManager.PROTOCOL_DNS_SD,listener);}
-        catch(Exception e){log("PAIR_DISCOVERY_EX "+e);}
+        catch(Exception e){log("PAIR_DISCOVERY_EX "+e.getClass().getSimpleName());}
     }
     private static NsdManager nsd(Context c){return (NsdManager)c.getSystemService(Context.NSD_SERVICE);}
     private static void save(Context c,String k,String v){c.getSharedPreferences(PREFS,Context.MODE_PRIVATE).edit().putString(k,v).commit();}
@@ -82,7 +82,7 @@ final class WirelessFlow {
     }
     static void setState(Context c,String state,String detail){
         c.getSharedPreferences(PREFS,Context.MODE_PRIVATE).edit().putString("state",state).putString("state_detail",detail==null?"":detail).putLong("state_at",System.currentTimeMillis()).putString("state_boot",bootId()).commit();
-        log("STATE "+state+" "+detail);
+        log("STATE "+state);
         try{c.sendBroadcast(new Intent(ACTION_STATE).setPackage(c.getPackageName()));}catch(Exception ignored){}
     }
     static void resetIfStale(Context c){
@@ -115,20 +115,20 @@ final class WirelessFlow {
         Notification.Action action=new Notification.Action.Builder(android.R.drawable.ic_dialog_info,"输入配对码",pi).addRemoteInput(ri).build();
         Intent open=new Intent(c,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent content=PendingIntent.getActivity(c,102,open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
-        Notification n=new Notification.Builder(c,CHANNEL_PAIR).setSmallIcon(android.R.drawable.ic_lock_lock)
+        Notification n=new Notification.Builder(c,CHANNEL_PAIR).setVisibility(Notification.VISIBILITY_SECRET).setSmallIcon(android.R.drawable.ic_lock_lock)
                 .setContentTitle("发现无线调试配对服务").setContentText(host+":"+port+" · 点按输入配对码")
                 .setContentIntent(content).setAutoCancel(false).setOngoing(true).addAction(action).build();
-        nm(c).notify(NOTIFY_PAIR,n);log("PAIR_NOTIFICATION_SHOWN "+host+":"+port);
+        nm(c).notify(NOTIFY_PAIR,n);log("PAIR_NOTIFICATION_SHOWN");
     }
     static void showStatus(Context c,int id,String title,String text){
-        channel(c);Notification.Builder b=new Notification.Builder(c,CHANNEL_PAIR).setSmallIcon(android.R.drawable.ic_lock_lock)
+        channel(c);Notification.Builder b=new Notification.Builder(c,CHANNEL_PAIR).setVisibility(Notification.VISIBILITY_SECRET).setSmallIcon(android.R.drawable.ic_lock_lock)
                 .setContentTitle(title).setContentText(text).setAutoCancel(false).setOngoing(true);
         Intent open=new Intent(c,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         b.setContentIntent(PendingIntent.getActivity(c,id,open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE));
         nm(c).notify(id,b.build());
     }
     static void showFinal(Context c,int id,String title,String text){
-        channel(c);Notification.Builder b=new Notification.Builder(c,CHANNEL_PAIR).setSmallIcon(android.R.drawable.ic_lock_lock)
+        channel(c);Notification.Builder b=new Notification.Builder(c,CHANNEL_PAIR).setVisibility(Notification.VISIBILITY_SECRET).setSmallIcon(android.R.drawable.ic_lock_lock)
                 .setContentTitle(title).setContentText(text).setAutoCancel(true).setOngoing(false);
         Intent open=new Intent(c,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         b.setContentIntent(PendingIntent.getActivity(c,id,open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE));
@@ -156,12 +156,12 @@ final class WirelessFlow {
         listener=new NsdManager.DiscoveryListener(){
             public void onDiscoveryStarted(String t){log("CONNECT_DISCOVERY_STARTED "+t);}
             public void onServiceFound(NsdServiceInfo info){
-                log("CONNECT_SERVICE_FOUND "+info.getServiceName());
+                log("CONNECT_SERVICE_FOUND");
                 try{nsd.resolveService(info,resolver=new NsdManager.ResolveListener(){
                     public void onResolveFailed(NsdServiceInfo s,int e){log("CONNECT_RESOLVE_FAIL "+e);}
                     public void onServiceResolved(NsdServiceInfo s){
                         String host=s.getHost()==null?"":s.getHost().getHostAddress();int port=s.getPort();
-                        log("CONNECT_SERVICE_RESOLVED "+host+":"+port);
+                        log("CONNECT_SERVICE_RESOLVED");
                         if(host.isEmpty()||port<=0)return;
                         save(c,"conn_host",host);save(c,"conn_port",String.valueOf(port));
                         setState(c,S_READY,"无线调试已连接 "+host+":"+port+"，可以启动临时 Root 会话");
@@ -169,19 +169,19 @@ final class WirelessFlow {
                         Intent i=new Intent(c,AdbReceiver.class).setAction("com.p780.wirelessprobe.START_ROOT")
                                 .putExtra("host",host).putExtra("port",port).putExtra("command","@ROOT@");
                         PendingIntent start=PendingIntent.getBroadcast(c,103,i,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
-                        channel(c);Notification.Builder b=new Notification.Builder(c,CHANNEL_PAIR).setSmallIcon(android.R.drawable.ic_lock_lock)
+                        channel(c);Notification.Builder b=new Notification.Builder(c,CHANNEL_PAIR).setVisibility(Notification.VISIBILITY_SECRET).setSmallIcon(android.R.drawable.ic_lock_lock)
                                 .setContentTitle("无线调试连接就绪").setContentText(host+":"+port+" · 点击启动临时 Root").setAutoCancel(false).setOngoing(true).setContentIntent(start)
                                 .addAction(new Notification.Action.Builder(android.R.drawable.ic_media_play,"启动 Root 会话",start).build());
-                        nm(c).notify(NOTIFY_CONNECT,b.build());log("CONNECT_NOTIFICATION_SHOWN "+host+":"+port);
+                        nm(c).notify(NOTIFY_CONNECT,b.build());log("CONNECT_NOTIFICATION_SHOWN");
                     }
-                });}catch(Exception e){log("CONNECT_RESOLVE_EX "+e);}
+                });}catch(Exception e){log("CONNECT_RESOLVE_EX "+e.getClass().getSimpleName());}
             }
-            public void onServiceLost(NsdServiceInfo s){log("CONNECT_SERVICE_LOST "+s.getServiceName());}
+            public void onServiceLost(NsdServiceInfo s){log("CONNECT_SERVICE_LOST");}
             public void onDiscoveryStopped(String t){log("CONNECT_DISCOVERY_STOPPED "+t);}
             public void onStartDiscoveryFailed(String t,int e){log("CONNECT_START_FAIL "+e);}
             public void onStopDiscoveryFailed(String t,int e){log("CONNECT_STOP_FAIL "+e);}
         };
         try{nsd.discoverServices("_adb-tls-connect._tcp.",NsdManager.PROTOCOL_DNS_SD,listener);}
-        catch(Exception e){log("CONNECT_DISCOVERY_EX "+e);}
+        catch(Exception e){log("CONNECT_DISCOVERY_EX "+e.getClass().getSimpleName());}
     }
 }

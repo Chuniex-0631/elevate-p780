@@ -2,8 +2,7 @@
 from pathlib import Path
 import importlib.util
 import io
-import shutil
-import subprocess
+import re
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -22,28 +21,44 @@ class SafetyTests(unittest.TestCase):
     def test_components(self):
         app = ET.parse(ROOT / 'root-studio/AndroidManifest.xml').find('application')
         self.assertEqual(app.get(ANDROID+'allowBackup'), 'false')
-        exported = {el.get(ANDROID+'name') for el in app if el.get(ANDROID+'exported') != 'false'}
-        self.assertEqual(exported, {'.MainActivity', '.RootBrokerService'})
+        self.assertEqual(app.get(ANDROID+'fullBackupContent'), 'false')
+        launcher = app.find("activity")
+        self.assertEqual(launcher.get(ANDROID+'name'), '.MainActivity')
+        self.assertEqual(launcher.get(ANDROID+'exported'), 'true')
+        for component in app:
+            if component is not launcher:
+                self.assertEqual(component.get(ANDROID+'exported'), 'false')
+        self.assertEqual({e.get(ANDROID+'name') for e in app.findall('receiver')},
+                         {'.AdbReceiver', '.PairReplyReceiver'})
 
-    def test_identity_checks(self):
-        store = (JAVA/'RootGrantStore.java').read_text(encoding='utf8')
-        lookup = store.split('public static Record describeCaller')[1].split('static boolean matches')[0]
-        self.assertNotIn('get(c, uid)', lookup)
-        for guard in ['packages.length != 1', 'signers.length != 1', 'applicationInfo.uid != uid']:
-            self.assertIn(guard, lookup)
-        self.assertIn('GrantIdentity.matches(', store)
-        self.assertIn('shown.updatedAt != latest.updatedAt', store)
-        broker = (JAVA/'RootBrokerService.java').read_text(encoding='utf8')
-        self.assertEqual(broker.count('RootGrantStore.check('), 3)
-        self.assertNotIn('RootGrantStore.get(', broker)
+    def test_no_external_broker(self):
+        service = (JAVA/'RootBrokerService.java').read_text(encoding='utf8')
+        self.assertRegex(service, r'onBind\(Intent intent\)\s*\{[^}]*return null;\s*\}')
+        self.assertNotIn('sInstance', service)
+        self.assertFalse(list((ROOT/'root-studio').rglob('IRootBroker.aidl')))
+        for source in JAVA.glob('*.java'):
+            self.assertNotRegex(source.read_text(encoding='utf8'),
+                                r'IRootBroker|RootGrantStore|GrantIdentity|RootBrokerProtocol')
 
-    @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'requires JDK')
-    def test_identity_policy(self):
-        with tempfile.TemporaryDirectory() as output:
-            subprocess.run(['javac', '-d', output, JAVA/'GrantIdentity.java',
-                            ROOT/'tools/tests/GrantIdentityTest.java'], check=True)
-            subprocess.run(['java', '-ea', '-cp', output,
-                            'com.p780.wirelessprobe.GrantIdentityTest'], check=True)
+    def test_sensitive_log_regressions(self):
+        for source in JAVA.glob('*.java'):
+            code = source.read_text(encoding='utf8')
+            for call in re.findall(r'\b(?:Log\.[a-z]+|log)\([^;]*?\);', code):
+                self.assertNotRegex(call, r'(?i)\b(tok|token|result|output|host|port|detail|password)\b|SHELL_RESULT|getMessage\(',
+                                    source.name)
+
+    def test_screen_and_copy_privacy(self):
+        terminal = (JAVA/'RootTerminalActivity.java').read_text(encoding='utf8')
+        self.assertIn('FLAG_SECURE', terminal)
+        self.assertIn('IME_FLAG_NO_PERSONALIZED_LEARNING', terminal)
+        self.assertEqual(terminal.count('setPrimaryClip('), 1)
+        self.assertIn('setPositiveButton', terminal.split('setPrimaryClip(')[0])
+        self.assertNotIn('setTextIsSelectable(true)', terminal)
+
+    def test_no_disk_polling_in_render(self):
+        activity = (JAVA/'MainActivity.java').read_text(encoding='utf8')
+        self.assertEqual(activity.count('WirelessFlow.resetIfStale(this)'), 1)
+        self.assertNotIn('resetIfStale', activity.split('private void render()')[1])
 
     def test_no_pair_code_storage(self):
         flow = (JAVA/'WirelessFlow.java').read_text(encoding='utf8')

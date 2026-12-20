@@ -17,8 +17,6 @@ $out = Join-Path $root 'build'
 $dist = Join-Path $root 'dist'
 if (Test-Path -LiteralPath $out) { Remove-Item -LiteralPath $out -Recurse -Force }
 New-Item -ItemType Directory -Force (Join-Path $out 'classes'),(Join-Path $out 'dex'),(Join-Path $out 'gen'),$dist | Out-Null
-& (Join-Path $tools 'aidl.exe') ('-p' + (Join-Path $sdk 'platform\android-35\framework.aidl')) ('-I' + (Join-Path $root 'aidl')) ('-o' + (Join-Path $out 'gen')) (Join-Path $root 'aidl\com\p780\wirelessprobe\IRootBroker.aidl')
-if ($LASTEXITCODE -ne 0) { throw 'aidl failed' }
 $ndkClang = Join-Path $NdkHome 'toolchains\llvm\prebuilt\windows-x86_64\bin\aarch64-linux-android21-clang.cmd'
 if (!(Test-Path -LiteralPath $ndkClang)) { throw 'NDK r26d clang not found. Pass -NdkHome.' }
 & $ndkClang -O2 -shared -fPIC -Wall -Wextra (Join-Path $root 'native\p780_export.c') -o (Join-Path $out 'libp780export.so')

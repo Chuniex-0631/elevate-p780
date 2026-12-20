@@ -6,16 +6,16 @@
 
 ## 对象与证据等级
 
-- 覆盖 [产品目录](../../root-studio/) 全部 43 个跟踪文件。28 个源码和配置文件共 3,212 行，包括 Java 16、C 7、头文件 2、AIDL、Manifest 和 PowerShell 各 1。其余为资源、预编译文件、依赖和说明。全量清点与规则扫描结合关键路径人工复核，不等于逐行验证每条分支。
+- 覆盖 [产品目录](https://github.com/Chuniex-0631/elevate-p780/tree/cdb34fe125d2c2888793e54e2b63fb15023b5b5b/root-studio/) 全部 43 个跟踪文件。28 个源码和配置文件共 3,212 行，包括 Java 16、C 7、头文件 2、AIDL、Manifest 和 PowerShell 各 1。其余为资源、预编译文件、依赖和说明。全量清点与规则扫描结合关键路径人工复核，不等于逐行验证每条分支。
 - 对原生研究代码仅检查资源释放、退出边界和产物来源。独立 research 目录、历史 Elevate、第三方库内部实现不属于本次产品代码审计。未运行设备操作，未测试或改进提权能力。
-- **实测**表示离线工具直接得到的结果，**静态**表示可从标签源码确认的事实，**待复现**表示可能的运行后果。以下 Java 行号相对 [应用包目录](../../root-studio/java/com/p780/wirelessprobe/)，其余相对产品根目录。
+- **实测**表示离线工具直接得到的结果，**静态**表示可从标签源码确认的事实，**待复现**表示可能的运行后果。以下 Java 行号相对 [应用包目录](https://github.com/Chuniex-0631/elevate-p780/tree/cdb34fe125d2c2888793e54e2b63fb15023b5b5b/root-studio/java/com/p780/wirelessprobe/)，其余相对产品根目录。
 - [1.1.0 版本说明](../releases/root-studio-v1.1.0.md)和产品日志为本次依据。根目录 VERSION 的 1.1.0 属历史仓库版本。
 
 ## P0 · 下次发布前必须处理
 
 ### 01　标签源码与成品不能建立可靠对应关系（静态、实测）
 
-[RootBrokerService.java 第 26–52 行](../../root-studio/java/com/p780/wirelessprobe/RootBrokerService.java#L26-L52)的旧匿名 Binder 两次调用 [RootGrantStore.java 第 58 行](../../root-studio/java/com/p780/wirelessprobe/RootGrantStore.java#L58)声明为 private 的 put。调用者是不同顶层类。[build.ps1 第 30–32 行](../../root-studio/build.ps1#L30-L32)收集全部 Java 文件。即使 onBind 返回 null，Java 编译器仍检查这些调用。静态确认访问冲突，本地缺少 JDK，未取得编译日志。
+[RootBrokerService.java 第 26–52 行](https://github.com/Chuniex-0631/elevate-p780/blob/cdb34fe125d2c2888793e54e2b63fb15023b5b5b/root-studio/java/com/p780/wirelessprobe/RootBrokerService.java#L26-L52)的旧匿名 Binder 两次调用 [RootGrantStore.java 第 58 行](https://github.com/Chuniex-0631/elevate-p780/blob/cdb34fe125d2c2888793e54e2b63fb15023b5b5b/root-studio/java/com/p780/wirelessprobe/RootGrantStore.java#L58)声明为 private 的 put。调用者是不同顶层类。[build.ps1 第 30–32 行](https://github.com/Chuniex-0631/elevate-p780/blob/cdb34fe125d2c2888793e54e2b63fb15023b5b5b/root-studio/build.ps1#L30-L32)收集全部 Java 文件。即使 onBind 返回 null，Java 编译器仍检查这些调用。静态确认访问冲突，本地缺少 JDK，未取得编译日志。
 
 APK 的 DEX 类定义中仍有旧 Broker 匿名类、IRootBroker 和 RootGrantStore，但未见标签中存在的 GrantIdentity。该差异不能单独证明 APK 来源或篡改。服务为私有且 onBind 返回 null，不能据残留类断言第三方接口仍可调用。
 
@@ -23,13 +23,13 @@ APK 的 DEX 类定义中仍有旧 Broker 匿名类、IRootBroker 和 RootGrantSt
 
 ### 02　内部广播重新对外开放（静态、实测）
 
-[AndroidManifest.xml 第 5–13 行](../../root-studio/AndroidManifest.xml#L5-L13)、PairReceiver 12–17、AdbReceiver 13–27、PairReplyReceiver 14–32。三个接收器均导出，无专用发送方权限，敏感流程使用传入参数。解码成品 Manifest 得到相同结果。未测试外部调用或其实际权限后果。
+[AndroidManifest.xml 第 5–13 行](https://github.com/Chuniex-0631/elevate-p780/blob/cdb34fe125d2c2888793e54e2b63fb15023b5b5b/root-studio/AndroidManifest.xml#L5-L13)、PairReceiver 12–17、AdbReceiver 13–27、PairReplyReceiver 14–32。三个接收器均导出，无专用发送方权限，敏感流程使用传入参数。解码成品 Manifest 得到相同结果。未测试外部调用或其实际权限后果。
 
 **修复与验收**　内部组件默认不导出，移除不用的调试入口。通知回复只接受当前未过期的请求。使用无权限测试应用验证不能唤起内部操作，正常通知回复、重复回复和过期回复各有回归用例。保持终端与通知服务私有。
 
 ### 03　凭据、日志与备份边界（静态、部分实测）
 
-[AdbRunner.java 第 158–161 行](../../root-studio/java/com/p780/wirelessprobe/AdbRunner.java#L158-L161)直接记录会话令牌与完整输出。成品 DEX 有对应日志字符串，未采集真实运行日志。AdbCredentials 29–31、63–64 将私钥编码后写入应用偏好，Manifest 未显式关闭备份。是否实际进入备份取决于设备与备份策略，未证实已外泄。
+[AdbRunner.java 第 158–161 行](https://github.com/Chuniex-0631/elevate-p780/blob/cdb34fe125d2c2888793e54e2b63fb15023b5b5b/root-studio/java/com/p780/wirelessprobe/AdbRunner.java#L158-L161)直接记录会话令牌与完整输出。成品 DEX 有对应日志字符串，未采集真实运行日志。AdbCredentials 29–31、63–64 将私钥编码后写入应用偏好，Manifest 未显式关闭备份。是否实际进入备份取决于设备与备份策略，未证实已外泄。
 
 **修复与验收**　删除敏感日志，默认只留错误类别及耗时。禁用敏感数据备份，评估系统密钥保护和旧凭据清理。用合成标记覆盖成功、异常、崩溃及诊断导出，检查日志、备份和报告均不包含标记。对已共享的旧日志进行隐私复核。
 

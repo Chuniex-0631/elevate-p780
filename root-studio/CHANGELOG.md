@@ -1,5 +1,12 @@
 # Changelog
 
+## 未发布 · 1.1.1 安全维护
+
+- 限制内部组件访问，停用应用备份，移除第三方授权接口及测试入口。
+- 清理敏感日志，限制锁屏通知和终端截图，复制前提示风险。
+- 移除页面高频开机标识读取，修正超时和退出提示。
+- [验证范围与限制](../docs/root-studio/MAINTENANCE-1.1.1.md)。
+
 ## 1.1.0 — 2026-12-20
 
 - Product direction changed to an in-app root workbench instead of a third-party root manager.

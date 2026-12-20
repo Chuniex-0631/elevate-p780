@@ -44,10 +44,10 @@ public final class AdbReceiver extends BroadcastReceiver {
                     }
                 }
             } catch (Throwable t) {
-                Log.e("P780Adb", "FAIL " + t, t);
+                Log.e("P780Adb", "FAIL " + t.getClass().getSimpleName());
                 if (root) {
-                    WirelessFlow.setState(context, WirelessFlow.S_ERROR, "ADB 连接失败：" + t.getMessage());
-                    WirelessFlow.showFinal(context, WirelessFlow.NOTIFY_CONNECT, "Root 启动失败 · 点击重试", String.valueOf(t.getMessage()));
+                    WirelessFlow.setState(context, WirelessFlow.S_ERROR, "连接失败，请检查无线调试状态");
+                    WirelessFlow.showFinal(context, WirelessFlow.NOTIFY_CONNECT, "Root 启动失败 · 点击重试", "请检查连接状态");
                 }
             } finally {
                 if (root) ROOT_BUSY.set(false);

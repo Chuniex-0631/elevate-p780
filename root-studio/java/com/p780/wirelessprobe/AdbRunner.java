@@ -99,7 +99,7 @@ final class AdbRunner {
                 RootSession.Status already = RootSession.status(old);
                 if (already != null && already.isFullRoot()) {
                     String d = "rootd PID " + already.pid + " · Seccomp " + already.seccomp + " · SELinux permissive · 仅本次开机有效";
-                    log("ROOT_ALREADY_ACTIVE pid=" + already.pid);
+                    log("SESSION_ACTIVE");
                     WirelessFlow.setState(c, WirelessFlow.S_ROOT_ACTIVE, d);
                     WirelessFlow.cancelFlowNotifications(c);
                     RootBrokerService.updateSessionNotification(c, "临时 Root 已激活 · 点击打开 Root 终端", d);
@@ -112,7 +112,7 @@ final class AdbRunner {
         RSAPrivateKey key=cred.key;
         RSAPublicKey pub=cred.publicKey;
         raw=new Socket(host,port);raw.setSoTimeout(8000);raw.setTcpNoDelay(true);in=raw.getInputStream();out=raw.getOutputStream();
-        log("CONNECT "+host+":"+port+" CNXN host::");
+        log("CONNECT");
         writeStr(A_CNXN,A_VERSION,A_MAXDATA,"host::");
         Msg m=read();log("RX "+name(m.cmd)+" a0="+m.a0+" a1="+m.a1+" len="+m.len);
         if(m.cmd==A_STLS){
@@ -131,7 +131,7 @@ final class AdbRunner {
             }
         }
         if(m.cmd!=A_CNXN) throw new IOException("AUTH failed final="+name(m.cmd)+" a0="+m.a0);
-        log("CNXN_OK banner="+new String(m.data,StandardCharsets.UTF_8).replace("\0",""));
+        log("CNXN_OK");
         String shellCommand = command;
         if ("@ROOT@".equals(command)) {
             java.io.File ext = c.getExternalFilesDir("payload");
@@ -155,10 +155,10 @@ final class AdbRunner {
                     + "; cp '" + dir + "/p780_rootd' " + tmp + "/p780_rootd"
                     + "; chmod 755 " + tmp + "/ghostlock54-p780 " + tmp + "/p780_rootd"
                     + "; P780_ROOT_TOKEN=" + tok + " " + tmp + "/ghostlock54-p780 -s " + tmp + "/p780_rootd";
-            log("ROOT_BOOTSTRAP token=" + tok + " stagedDir=" + dir);
+            log("SESSION_REQUEST");
         }
         String result=shell(shellCommand);
-        log("SHELL_RESULT "+result.replace("\n","\\n").replace("\r",""));
+        log("REQUEST_COMPLETE");
         if ("@ROOT@".equals(command)) log("ROOT_TRIGGER_SENT");
         try{ssl.close();}catch(Exception ignored){} try{raw.close();}catch(Exception ignored){}
     }

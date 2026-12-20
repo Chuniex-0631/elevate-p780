@@ -90,7 +90,7 @@ public final class MainActivity extends Activity {
         TextView footer=text("Root Studio 1.1.0  ·  仅限自有兼容设备  ·  临时 Root 重启失效",11,MUTED,false);footer.setGravity(android.view.Gravity.CENTER);LinearLayout.LayoutParams fp=new LinearLayout.LayoutParams(-1,-2);fp.topMargin=dp(16);root.addView(footer,fp);
 
         setContentView(scroll);
-        try{startForegroundService(new Intent(this,RootBrokerService.class));}catch(RuntimeException e){Log.e("P780Wireless","broker fg start "+e);}
+        try{startForegroundService(new Intent(this,RootBrokerService.class));}catch(RuntimeException e){Log.e("P780Wireless","notification start "+e.getClass().getSimpleName());}
         render();
     }
 
@@ -110,17 +110,16 @@ public final class MainActivity extends Activity {
                 SharedPreferences p=getSharedPreferences("p780_wireless",MODE_PRIVATE);String tok=p.getString("root_token","");
                 try{RootSession.Status st=RootSession.status(tok);if(!st.isFullRoot())throw new Exception("not root");
                     RootBrokerService.updateSessionNotification(this,"临时 Root 已激活 · 点击打开 Root 终端","rootd PID "+st.pid+" · Seccomp "+st.seccomp+" · SELinux permissive · 仅本次开机有效");}
-                catch(Exception e){WirelessFlow.setState(this,WirelessFlow.S_IDLE,"临时 Root 已随重启失效，请重新开始。");}
+                catch(Exception e){WirelessFlow.setState(this,WirelessFlow.S_IDLE,"无法确认会话状态，请检查连接。");}
             }
         });
     }
     private void render(){
-        WirelessFlow.resetIfStale(this);
         String s=WirelessFlow.state(this);if(s.isEmpty())s=WirelessFlow.S_IDLE;
         String d=WirelessFlow.detail(this);
         if(WirelessFlow.S_ROOTING.equals(s)){
             long at=getSharedPreferences(WirelessFlow.PREFS,MODE_PRIVATE).getLong("state_at",0);
-            if(at>0&&System.currentTimeMillis()-at>30000){WirelessFlow.setState(this,WirelessFlow.S_ERROR,"启动超时。请确认手机未重启，然后点“开始自动配对”重试。");s=WirelessFlow.state(this);d=WirelessFlow.detail(this);}
+            if(at>0&&System.currentTimeMillis()-at>30000){WirelessFlow.setState(this,WirelessFlow.S_ERROR,"等待超时，后台任务是否结束尚未确认。");s=WirelessFlow.state(this);d=WirelessFlow.detail(this);}
         }
         String h,label="继续";int col=ACCENT;boolean enabled=true;
         switch(s){
@@ -162,11 +161,11 @@ public final class MainActivity extends Activity {
         if(host.isEmpty()||port.isEmpty()){WirelessFlow.setState(this,WirelessFlow.S_ERROR,"没有可用的无线调试连接端口，请重新自动配对。");return;}
         WirelessFlow.setState(this,WirelessFlow.S_ROOTING,"正在通过自己的无线 ADB 部署并启动临时 Root…");
         Intent i=new Intent(this,AdbReceiver.class).setAction("com.p780.wirelessprobe.START_ROOT").putExtra("host",host).putExtra("port",Integer.parseInt(port)).putExtra("command","@ROOT@");sendBroadcast(i);
-        addLog("已发送启动指令 → "+host+":"+port);
+        addLog("已发送启动请求");
     }
     private void testRoot(){
         final String token=getSharedPreferences("p780_wireless",MODE_PRIVATE).getString("root_token","");
-        worker.execute(()->{try{RootSession.ExecResult r=RootSession.exec(token,"id; cat /proc/sys/kernel/random/boot_id",10000);main.post(()->addLog("Root 终端 exit="+r.exitCode+"\n"+r.output));}catch(Exception e){main.post(()->addLog("验证失败："+e.getMessage()));}});
+        worker.execute(()->{try{RootSession.ExecResult r=RootSession.exec(token,"id; cat /proc/sys/kernel/random/boot_id",10000);main.post(()->addLog("Root 终端 exit="+r.exitCode));}catch(Exception e){main.post(()->addLog("验证失败，请检查会话状态"));}});
     }
     private void openRootTerminal(){
         if(!WirelessFlow.S_ROOT_ACTIVE.equals(WirelessFlow.state(this))){toast("请先启动临时 Root 会话");return;}

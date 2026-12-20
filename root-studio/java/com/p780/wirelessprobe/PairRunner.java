@@ -81,7 +81,7 @@ final class PairRunner {
         out.write(h.array()); out.write(p); out.flush();
     }
     void run(String host, int port, String code) throws Exception {
-        log("BEGIN host=" + host + " port=" + port + " codeLen=" + code.length());
+        log("PAIR_BEGIN");
         AdbCredentials cred = AdbCredentials.get(c);
         X509Certificate cert = cred.cert;
         RSAPrivateKey key = cred.key;

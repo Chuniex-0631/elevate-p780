@@ -2,6 +2,10 @@
 
 ## P780 Root Studio
 
+当前发布标签为 `root-studio-v1.1.0`，详见[版本说明](../docs/releases/root-studio-v1.1.0.md)。1.1.1 尚未发布，此目录没有对应安装包。
+
+### 历史版本
+
 产品标签 `root-studio-v1.0.0`，归档文件 `root-studio/P780-RootStudio-1.0.0.apk`。对应[发布说明](../docs/releases/root-studio-v1.0.0.md)。该文件未包含后续维护变更。
 
 ## Elevate 历史产物
