@@ -1,0 +1,11 @@
+P780 Root Client Test
+独立 uid2000 测试 App · 通过 App 内 RootBroker 请求授权与执行
+1. 请求授权
+2. 以 root 执行 id
+3. 查询状态
+执行 id
+state=2 uid=10222
+ok=true exit=0
+--- output ---
+uid=0(root) gid=0(root) groups=0(root) context=u:r:kernel:s0
+8ff27e04-b892-4509-876e-96210c9302d2

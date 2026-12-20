@@ -22,3 +22,10 @@ __pycache__/
 /app/elevate/local.properties
 /app/elevate/**/*.jks
 /app/elevate/**/*.keystore
+
+# Root Studio local build intermediates and local signing material
+/root-studio/build/
+/root-studio/dist/
+/root-studio/clientbuild/
+/root-studio/keys/
+/root-studio/__pycache__/
