@@ -22,7 +22,7 @@ class DisplayTests(unittest.TestCase):
             self.skipTest('Java compiler unavailable')
         with tempfile.TemporaryDirectory() as output:
             subprocess.run([*compiler, '-encoding', 'UTF-8', '-d', output,
-                            JAVA/'DisplayTranscript.java', ROOT/'tools/tests/DisplayTranscriptTest.java'],
+                            JAVA/'DisplayTranscript.java', JAVA/'DisplayPolicy.java', ROOT/'tools/tests/DisplayTranscriptTest.java'],
                            timeout=45, check=True)
             subprocess.run(['java', '-cp', output, 'com.p780.wirelessprobe.DisplayTranscriptTest'],
                            timeout=15, check=True)
@@ -33,3 +33,15 @@ class DisplayTests(unittest.TestCase):
                       'main.removeCallbacksAndMessages(null)', 'scroll.removeCallbacks(followBottom)']:
             self.assertIn(guard, source)
         self.assertNotIn('new String(buf,0,n', source)
+
+    def test_state_listener_lifecycle(self):
+        source = (JAVA/'MainActivity.java').read_text(encoding='utf8')
+        self.assertIn('.registerOnSharedPreferenceChangeListener(stateListener)', source)
+        self.assertIn('.unregisterOnSharedPreferenceChangeListener(stateListener)', source)
+        self.assertNotIn('postDelayed(this,650)', source)
+        self.assertNotIn('WirelessFlow.setState(', source.split('private void render()')[1].split('private void onPrimary')[0])
+
+    def test_reboot_cleanup_uses_session_store(self):
+        source = (JAVA/'WirelessFlow.java').read_text(encoding='utf8')
+        cleanup = source.split('static void resetIfStale')[1].split('static void saveAndPair')[0]
+        self.assertRegex(cleanup, r'getSharedPreferences\("p780_wireless", Context.MODE_PRIVATE\)\s*\.edit\(\)\.remove\("root_token"\)')

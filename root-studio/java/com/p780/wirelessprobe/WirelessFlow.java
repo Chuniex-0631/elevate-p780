@@ -91,7 +91,10 @@ final class WirelessFlow {
         String s=state(c); if(s.isEmpty())return;
         String saved=get(c,"state_boot"), now=bootId();
         if(!now.isEmpty() && !saved.isEmpty() && !now.equals(saved)) {
-            prefs.edit().remove("root_token").apply();
+            c.getSharedPreferences("p780_wireless", Context.MODE_PRIVATE)
+                    .edit().remove("root_token").apply();
+            prefs.edit().remove("pair_host").remove("pair_port")
+                    .remove("conn_host").remove("conn_port").apply();
             setState(c,S_IDLE,"设备已重启，上次临时 Root 已失效。可以从第 1 步重新开始。");
         }
     }

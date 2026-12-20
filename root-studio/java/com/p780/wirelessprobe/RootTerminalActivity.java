@@ -49,7 +49,7 @@ public final class RootTerminalActivity extends Activity {
 
     private Button btn(String label,int color,int textColor){
         Button b=new Button(this);b.setText(label);b.setTextColor(textColor);b.setTextSize(13);b.setAllCaps(false);
-        b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(color));b.setMinHeight(dp(44));b.setPadding(dp(10),0,dp(10),0);return b;
+        b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(color));b.setMinHeight(dp(48));b.setPadding(dp(10),0,dp(10),0);return b;
     }
 
     @Override protected void onCreate(Bundle b){
@@ -62,7 +62,7 @@ public final class RootTerminalActivity extends Activity {
         LinearLayout head=new LinearLayout(this);head.setOrientation(LinearLayout.HORIZONTAL);head.setGravity(Gravity.CENTER_VERTICAL);
         TextView title=new TextView(this);title.setText("ROOT TERMINAL");title.setTextColor(CYAN);title.setTextSize(18);title.setTypeface(Typeface.MONOSPACE,Typeface.BOLD);title.setLetterSpacing(.12f);
         head.addView(title,new LinearLayout.LayoutParams(0,-2,1));
-        Button close=btn("关闭",LINE,TEXT);head.addView(close,new LinearLayout.LayoutParams(dp(72),dp(42)));
+        Button close=btn("关闭",LINE,TEXT);head.addView(close,new LinearLayout.LayoutParams(-2,-2));
         root.addView(head);
         status=new TextView(this);status.setText("● 正在连接 root shell…");status.setTextColor(GOLD);status.setTextSize(12);status.setTypeface(Typeface.MONOSPACE);
         LinearLayout.LayoutParams slp=new LinearLayout.LayoutParams(-1,-2);slp.topMargin=dp(3);slp.bottomMargin=dp(8);root.addView(status,slp);
@@ -71,14 +71,21 @@ public final class RootTerminalActivity extends Activity {
         LinearLayout chipRow=new LinearLayout(this);chipRow.setOrientation(LinearLayout.HORIZONTAL);chips.addView(chipRow);
         String[][] quick={{"身份","id"},{"权限","getenforce"},{"内核","uname -a"},{"启动 ID","cat /proc/sys/kernel/random/boot_id"},{"进程","ps -A | head -n 12"},{"存储","df -h /data"},{"临时目录","ls -la /data/local/tmp"}};
         for(String[] q:quick){
-            Button qb=btn(q[0],Color.rgb(22,45,58),CYAN);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,dp(38));lp.rightMargin=dp(7);chipRow.addView(qb,lp);
+            Button qb=btn(q[0],Color.rgb(22,45,58),CYAN);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,-2);lp.rightMargin=dp(7);chipRow.addView(qb,lp);
             qb.setOnClickListener(v->submit(q[1],true));
         }
-        root.addView(chips,new LinearLayout.LayoutParams(-1,dp(44)));
+        root.addView(chips,new LinearLayout.LayoutParams(-1,-2));
 
-        LinearLayout tools=new LinearLayout(this);tools.setOrientation(LinearLayout.HORIZONTAL);LinearLayout.LayoutParams tlp=new LinearLayout.LayoutParams(-1,dp(42));tlp.topMargin=dp(7);root.addView(tools,tlp);
+        HorizontalScrollView toolStrip = new HorizontalScrollView(this);
+        toolStrip.setFillViewport(true);
+        LinearLayout tools = new LinearLayout(this);
+        tools.setOrientation(LinearLayout.HORIZONTAL);
+        toolStrip.addView(tools);
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(-1, -2);
+        tlp.topMargin = dp(7);
+        root.addView(toolStrip, tlp);
         Button clear=btn("清屏",LINE,TEXT),copy=btn("复制输出",LINE,TEXT),reconnect=btn("重连",LINE,TEXT),close2=btn("退出终端",Color.rgb(54,31,36),Color.rgb(255,170,180));
-        for(Button x:new Button[]{clear,copy,reconnect,close2}){LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-1,1f);lp.rightMargin=dp(5);tools.addView(x,lp);}
+        for(Button x:new Button[]{clear,copy,reconnect,close2}){LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,-2,1f);lp.rightMargin=dp(5);tools.addView(x,lp);}
         clear.setOnClickListener(v -> resetDisplay());
         copy.setOnClickListener(v -> {
             final CharSequence snapshot = output.getText().toString();
@@ -110,7 +117,20 @@ public final class RootTerminalActivity extends Activity {
         entry.addView(input,new LinearLayout.LayoutParams(0,-1,1f));
         Button run=btn("运行",GREEN,Color.rgb(4,30,18));LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(dp(72),-1);rp.leftMargin=dp(7);entry.addView(run,rp);
         run.setOnClickListener(v->submit(input.getText().toString(),true));input.setOnEditorActionListener((v,a,event)->{if(a==EditorInfo.IME_ACTION_SEND||a==EditorInfo.IME_ACTION_DONE){submit(input.getText().toString(),true);return true;}return false;});
-        root.addView(new TextView(this){{setText("退出终端不会恢复系统权限。请勿分享含敏感信息的输出。");setTextColor(MUTED);setTextSize(11);setPadding(dp(2),dp(8),dp(2),0);}},new LinearLayout.LayoutParams(-1,-2));
+        TextView privacy = new TextView(this);
+        privacy.setText("退出终端不会恢复系统权限。请勿分享敏感输出。");
+        privacy.setTextColor(MUTED);
+        privacy.setTextSize(11);
+        privacy.setPadding(dp(2), dp(8), dp(2), 0);
+        root.addView(privacy, new LinearLayout.LayoutParams(-1,-2));
+        root.addOnLayoutChangeListener((v,left,top,right,bottom,ol,ot,oldRight,ob) -> {
+            float density = getResources().getDisplayMetrics().density;
+            boolean compact = DisplayPolicy.compactHeight((bottom - top) / density);
+            chips.setVisibility(compact ? View.GONE : View.VISIBLE);
+            title.setVisibility(compact ? View.GONE : View.VISIBLE);
+            prompt.setVisibility(DisplayPolicy.showPrompt((right - left) / density,
+                    getResources().getConfiguration().fontScale) ? View.VISIBLE : View.GONE);
+        });
         setContentView(root);connect();
     }
 

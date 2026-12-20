@@ -17,6 +17,14 @@ public final class DisplayTranscriptTest {
     }
 
     public static void main(String[] args) throws Exception {
+        check(DisplayPolicy.remainingMillis(100, 100) == 30000, "initial deadline");
+        check(DisplayPolicy.remainingMillis(100, 30099) == 1, "deadline boundary");
+        check(DisplayPolicy.remainingMillis(100, 30100) == 0, "expired");
+        check(DisplayPolicy.remainingMillis(0, 100) == 0, "missing timestamp");
+        check(DisplayPolicy.remainingMillis(100, 99) == 0, "clock moved backwards");
+        check(DisplayPolicy.compactHeight(439) && !DisplayPolicy.compactHeight(440), "height");
+        check(!DisplayPolicy.showPrompt(320, 1) && DisplayPolicy.showPrompt(360, 1.2f)
+                && !DisplayPolicy.showPrompt(400, 1.5f), "accessibility sizing");
         String source = fill(4095) + "🐋中文\n苒" + fill(4093) + "🚀";
         for (int step : new int[]{1, 2, 3, 4096, 8192}) {
             ByteArrayInputStream input = new ByteArrayInputStream(source.getBytes(StandardCharsets.UTF_8)) {

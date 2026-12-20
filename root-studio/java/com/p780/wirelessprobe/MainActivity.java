@@ -43,6 +43,7 @@ public final class MainActivity extends Activity {
     private Button button(String s,int color,int textColor){Button b=new Button(this);b.setText(s);b.setTextSize(15);b.setTextColor(textColor);b.setAllCaps(false);b.setBackgroundTintList(ColorStateList.valueOf(color));b.setPadding(dp(14),dp(10),dp(14),dp(10));b.setMinHeight(dp(52));return b;}
     private LinearLayout card(){LinearLayout c=new LinearLayout(this);c.setOrientation(LinearLayout.VERTICAL);c.setPadding(dp(18),dp(16),dp(18),dp(16));c.setBackground(round(CARD,20));return c;}
     private void addLog(String s){
+        if (isDestroyed() || isFinishing()) return;
         String line="["+new SimpleDateFormat("HH:mm:ss",Locale.US).format(new Date())+"] "+s;
         logs.append(line).append('\n');if(logs.length()>5000)logs.delete(0,logs.length()-4000);
         if(logView!=null)logView.setText(logs.toString());
@@ -87,21 +88,47 @@ public final class MainActivity extends Activity {
         LinearLayout logCard=card();LinearLayout.LayoutParams llp=new LinearLayout.LayoutParams(-1,-2);llp.topMargin=dp(10);root.addView(logCard,llp);
         TextView lh=text("运行记录",12,MUTED,true);logCard.addView(lh,new LinearLayout.LayoutParams(-1,-2));
         logView=text("等待操作…",11,MUTED,false);logView.setTypeface(Typeface.MONOSPACE);logView.setPadding(dp(10),dp(10),dp(10),dp(10));logView.setBackground(round(CARD2,12));LinearLayout.LayoutParams lvp=new LinearLayout.LayoutParams(-1,-2);lvp.topMargin=dp(9);logCard.addView(logView,lvp);
-        TextView footer=text("Root Studio 1.1.0  ·  仅限自有兼容设备  ·  临时 Root 重启失效",11,MUTED,false);footer.setGravity(android.view.Gravity.CENTER);LinearLayout.LayoutParams fp=new LinearLayout.LayoutParams(-1,-2);fp.topMargin=dp(16);root.addView(footer,fp);
+        TextView footer=text("Root Studio  ·  仅限自有兼容设备  ·  临时 Root 重启失效",11,MUTED,false);footer.setGravity(android.view.Gravity.CENTER);LinearLayout.LayoutParams fp=new LinearLayout.LayoutParams(-1,-2);fp.topMargin=dp(16);root.addView(footer,fp);
 
         setContentView(scroll);
         try{startForegroundService(new Intent(this,RootBrokerService.class));}catch(RuntimeException e){Log.e("P780Wireless","notification start "+e.getClass().getSimpleName());}
+    }
+
+    private final Runnable refresh = () -> {
+        if (running) render();
+    };
+    private final SharedPreferences.OnSharedPreferenceChangeListener stateListener = (prefs, key) -> {
+        if (!running || (key != null && !key.equals("state") && !key.equals("state_at")
+                && !key.equals("state_detail"))) return;
+        main.removeCallbacks(refresh);
+        main.post(refresh);
+    };
+
+    @Override protected void onResume() {
+        super.onResume();
+        running = true;
+        getSharedPreferences(WirelessFlow.PREFS, MODE_PRIVATE)
+                .registerOnSharedPreferenceChangeListener(stateListener);
+        WirelessFlow.resetIfStale(this);
+        WirelessFlow.onAppOpened(this);
+        if (!verified) { verified = true; verifyPersisted(); }
+        main.removeCallbacks(refresh);
         render();
     }
 
-    @Override protected void onResume(){
-        super.onResume();running=true;WirelessFlow.resetIfStale(this);WirelessFlow.onAppOpened(this);
-        if(!verified){verified=true;verifyPersisted();}
-        main.post(tick);
+    @Override protected void onPause() {
+        running = false;
+        getSharedPreferences(WirelessFlow.PREFS, MODE_PRIVATE)
+                .unregisterOnSharedPreferenceChangeListener(stateListener);
+        main.removeCallbacks(refresh);
+        super.onPause();
     }
-    @Override protected void onPause(){running=false;main.removeCallbacks(tick);super.onPause();}
-    @Override protected void onDestroy(){worker.shutdownNow();super.onDestroy();}
-    private final Runnable tick=new Runnable(){@Override public void run(){if(!running)return;render();main.postDelayed(this,650);}};
+
+    @Override protected void onDestroy() {
+        worker.shutdownNow();
+        main.removeCallbacksAndMessages(null);
+        super.onDestroy();
+    }
 
     private void verifyPersisted(){
         worker.execute(()->{
@@ -117,9 +144,18 @@ public final class MainActivity extends Activity {
     private void render(){
         String s=WirelessFlow.state(this);if(s.isEmpty())s=WirelessFlow.S_IDLE;
         String d=WirelessFlow.detail(this);
+        boolean expired = false;
         if(WirelessFlow.S_ROOTING.equals(s)){
             long at=getSharedPreferences(WirelessFlow.PREFS,MODE_PRIVATE).getLong("state_at",0);
-            if(at>0&&System.currentTimeMillis()-at>30000){WirelessFlow.setState(this,WirelessFlow.S_ERROR,"等待超时，后台任务是否结束尚未确认。");s=WirelessFlow.state(this);d=WirelessFlow.detail(this);}
+            long remaining = DisplayPolicy.remainingMillis(at, System.currentTimeMillis());
+            if (remaining == 0) {
+                expired = true;
+                // A UI deadline is not evidence that the underlying task ended.
+                s = WirelessFlow.S_ERROR;
+                d = "等待超时，后台任务是否结束尚未确认。";
+            } else {
+                main.postDelayed(refresh, remaining);
+            }
         }
         String h,label="继续";int col=ACCENT;boolean enabled=true;
         switch(s){
@@ -133,6 +169,11 @@ public final class MainActivity extends Activity {
             case WirelessFlow.S_ROOT_ACTIVE:h="临时 Root 已激活";label="打开 Root 终端";col=GREEN;break;
             case WirelessFlow.S_ERROR:h="会话遇到问题";label="重新开始自动配对";col=RED;break;
             default:h="开始无线调试会话";label="开始自动配对";d=d.isEmpty()?"先打开无线调试，再回到这里开始。":d;break;
+        }
+        if (expired) {
+            h = "等待超时";
+            label = "任务状态未知";
+            enabled = false;
         }
         String newKey=s+"|"+d+"|"+label+"|"+enabled+"|"+col;
         if(newKey.equals(lastKey)) return;
