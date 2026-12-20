@@ -1,6 +1,6 @@
 # P780 Root Studio
 
-当前正式版本为 **1.2.1 界面评审**，详见 [1.2.1 发布说明](../docs/releases/root-studio-v1.2.1.md) 与 [界面评审与实机验收](../docs/root-studio/UI-1.2.1.md)。
+当前正式版本为 **1.2.2 终端布局**，详见 [1.2.2 发布说明](../docs/releases/root-studio-v1.2.2.md) 与 [终端布局与软键盘回归](../docs/root-studio/TERMINAL-LAYOUT-1.2.2.md)。
 
 ![P780 Root Studio](docs/rootstudio-banner.png)
 
@@ -21,6 +21,13 @@ Root Studio 聚焦于「取得临时 Root，然后在 App 内安全地使用它�
 - rootd token 只留在 Root Studio 私有存储，终端不向任何第三方 App 暴露凭据。
 
 已移除：RootGrantsActivity、第三方 RootBroker 导出绑定、SuCompatServer、临时 `/system/xbin/su` 部署及 su/KernelSU 产品路线。旧实验源码只存在于 Git 历史。
+
+## 终端布局与软键盘避让（1.2.2）
+
+- 输入行固定在键盘上方，输出区保留高度。
+- 小窗口快捷键与工具栏合并为可横滑一行，上部区域可纵向滚动。
+- 单行状态可点看全文；仅开启跟随且原在底部时随窗口缩放跟随末行。
+- Android 11 P780 已实测竖屏软键盘显示/收起、横屏单行工具栏与 uid0 终端输入。
 
 ## 界面评审（1.2.1）
 

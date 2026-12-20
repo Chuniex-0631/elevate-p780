@@ -2,7 +2,7 @@
 
 | 版本线 | 已有标签 | 记录 |
 |---|---|---|
-| P780 Root Studio | root-studio-v1.2.1 | [产品日志](../root-studio/CHANGELOG.md) · [版本说明](releases/root-studio-v1.2.1.md) · [历史 1.2.0](releases/root-studio-v1.2.0.md) |
+| P780 Root Studio | root-studio-v1.2.2 | [产品日志](../root-studio/CHANGELOG.md) · [版本说明](releases/root-studio-v1.2.2.md) · [历史 1.2.1](releases/root-studio-v1.2.1.md) |
 | 历史仓库 | v1.1.0 | [仓库说明](releases/v1.1.0.md)，根目录 VERSION 仅供旧标签检查 |
 | Elevate | v1.0 | [历史产物](../release/README.md) |
 | Standard | standard-v2.1.0-beta.1 | 独立分支 editions/standard |
