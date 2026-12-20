@@ -96,6 +96,7 @@ jobs:
           mkdir -p ksu-src
           cp -a research/lkm-p780/kernelsu/. ksu-src/
           cp ksu-src/Kbuild ksu-src/Makefile
+          printf '\nobj-m += kernelsu.o\n' >> ksu-src/Makefile
           make -C linux M="$PWD/ksu-src" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CLANG_TRIPLE=aarch64-linux-gnu- CC=clang LD=ld.lld AR=llvm-ar NM=llvm-nm \
             OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip LLVM_IAS=1 \
             KCFLAGS="-ffixed-x18 -fsanitize=shadow-call-stack -flto=thin -fsplit-lto-unit -fvisibility=default -fsanitize=cfi -fno-sanitize-cfi-canonical-jump-tables -fno-sanitize-blacklist -fsanitize-cfi-cross-dso" \
