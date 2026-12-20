@@ -93,7 +93,7 @@ jobs:
 
       - name: First KernelSU 5.4-to-P780 build diagnostic
         run: |
-          gcc research/lkm-p780/selinux/genheaders.c -Iresearch/lkm-p780/selinux -o selinux-genheaders
+          gcc research/lkm-p780/selinux/genheaders.c -Ilinux/include/uapi -Ilinux/include -Iresearch/lkm-p780/selinux -o selinux-genheaders
           ./selinux-genheaders linux/security/selinux/include/flask.h linux/security/selinux/include/av_permissions.h
           grep -m1 'SECCLASS_' linux/security/selinux/include/flask.h
           mkdir -p ksu-src
