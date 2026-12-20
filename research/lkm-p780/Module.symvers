@@ -1,0 +1,5 @@
+0xfa04feb1	module_layout	vmlinux	EXPORT_SYMBOL
+0x8f678b07	__stack_chk_guard	vmlinux	EXPORT_SYMBOL
+0xf0fdf6cb	__stack_chk_fail	vmlinux	EXPORT_SYMBOL
+0x2cd90edd	__cfi_slowpath	vmlinux	EXPORT_SYMBOL
+0xc5850110	printk	vmlinux	EXPORT_SYMBOL

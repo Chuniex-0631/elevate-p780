@@ -1,0 +1,75 @@
+name: P780 Root Studio LKM build probe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            make gcc gcc-aarch64-linux-gnu bc bison flex libssl-dev libelf-dev \
+            python3 xz-utils cpio rsync ca-certificates
+
+      - name: Fetch Android Clang 11.0.2 r383902b1
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse \
+            --branch android11-qpr2-release \
+            https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86 clang-prebuilts
+          git -C clang-prebuilts sparse-checkout set clang-r383902b1
+          echo "$PWD/clang-prebuilts/clang-r383902b1/bin" >> "$GITHUB_PATH"
+          clang --version | head -n 2
+
+      - name: Fetch vanilla Linux 5.4.233 build scripts and host tools
+        run: |
+          mkdir -p linux
+          curl -fL --retry 3 https://cdn.kernel.org/pub/linux/kernel/v5.x/linux-5.4.233.tar.xz -o linux-5.4.233.tar.xz
+          tar -xJf linux-5.4.233.tar.xz --strip-components=1 -C linux
+
+      - name: Overlay exact P780 headers and config, prepare Kbuild with Clang 11
+        run: |
+          tar -xJf research/lkm-p780/kheaders.tar.xz -C linux
+          gzip -dc evidence/device/p780-config.gz > linux/.config
+          make -C linux ARCH=arm64 CC=clang LD=ld.lld AR=llvm-ar NM=llvm-nm \
+            OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip LLVM_IAS=1 \
+            olddefconfig prepare modules_prepare > research/lkm-p780/prepare.log 2>&1 || true
+          tar -xJf research/lkm-p780/kheaders.tar.xz -C linux
+          cp research/lkm-p780/Module.symvers linux/Module.symvers
+
+      - name: Build standalone hello module
+        run: |
+          mkdir -p lkm-out
+          cp research/lkm-p780/p780hello.c research/lkm-p780/Makefile research/lkm-p780/Module.symvers lkm-out/
+          make -C linux M="$PWD/lkm-out" ARCH=arm64 CC=clang LD=ld.lld AR=llvm-ar NM=llvm-nm \
+            OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip LLVM_IAS=1 \
+            KCFLAGS="-mstack-protector-guard=sysreg -mstack-protector-guard-reg=sp_el0 -mstack-protector-guard-offset=1624" \
+            modules > research/lkm-p780/build.log 2>&1 || true
+          echo "=== tail build.log ==="; tail -n 100 research/lkm-p780/build.log || true
+          find lkm-out -maxdepth 1 -type f -printf '%f %s bytes\n' || true
+          if test -f lkm-out/p780hello.ko; then
+            file lkm-out/p780hello.ko
+            llvm-nm lkm-out/p780hello.ko | head -n 40
+            llvm-objdump -h lkm-out/p780hello.ko | head -n 50
+          fi
+
+      - name: Upload LKM build diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p780-root-studio-lkm-build-${{ github.run_id }}
+          path: |
+            research/lkm-p780/*.log
+            lkm-out/*.ko
+            lkm-out/*.mod.c
+            lkm-out/*.o
+          if-no-files-found: warn
+          retention-days: 30
