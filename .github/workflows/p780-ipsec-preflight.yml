@@ -2,11 +2,6 @@ name: P780 IPsec preflight Android APK
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - .github/workflows/p780-ipsec-preflight.yml
-      - tools/ipsec-preflight-android/**
 
 permissions:
   contents: read

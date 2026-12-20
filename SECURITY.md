@@ -1,5 +1,11 @@
 # 私人设备研究资料的隐私与安全
 
+## P780 Root Studio
+
+请勿在公开 Issue、截图或日志中包含配对码、会话令牌、签名私钥、设备唯一标识或个人数据。提交问题时注明产品版本、系统版本、复现条件与脱敏后的结果。敏感内容仅通过经确认的私密渠道报告。旧验收记录不代表待发布源码已验证。
+
+## 历史资料
+
 本仓库记录用户本人持有的 Rakuten Hand 5G P780。**2026-10-26 本轮 GitHub API 核对当前 visibility=public；下文“已改回 Private”只描述 10-18 的历史状态，不代表当前状态。****2026-10-18 曾由 GitHub API 检测到 visibility=public；机主随后已改回 Private，经 GitHub API 再次确认。此前的公开可见性不能撤销已发生的外部访问。** Private 也不等于可以随意提交机主隐私。
 
 **安全标注**：`evidence/restricted/` 是文件分类，GitHub 不支持通过文件夹实现细粒度读取权限。原始 Bugreport、ADB dumpsys、OTA 日志已经上传至此目录，仍可能含个人信息。即使未来从 `main` 删除，Git 历史和 `archive/pre-cleanup-20261010` 仍保存旧提交；公开仓库前必须对所有 refs 做全面审查与必要的历史重写。

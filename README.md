@@ -1,5 +1,7 @@
 # P780 Root Studio <sub>by Chuniex-0631</sub>
 
+[当前状态](docs/STATUS.md) · [产品文档](docs/root-studio/README.md) · [维护计划](docs/NEXT_STEPS.md) · [变更记录](root-studio/CHANGELOG.md) · [历史归档](archive/README.md)
+
 ![P780 Root Studio](root-studio/docs/rootstudio-banner.png)
 
 **Rakuten Hand 5G（TINNO P780）的独立临时 Root 工作台。**
@@ -10,7 +12,9 @@
 ![No Shizuku](https://img.shields.io/badge/No%20Shizuku-独立配对-fb923c?style=for-the-badge)
 [![License](https://img.shields.io/badge/license-MIT-94a3b8?style=for-the-badge)](LICENSE)
 
-## 下载
+## 版本与下载
+
+> **当前发布版为 1.0.0。** [维护分支的安全修复](docs/root-studio/MAINTENANCE-20261220.md)尚未进入此安装包。升级到包含这些改动的版本后需要重新审批第三方授权。
 
 **[⬇ 下载 P780 Root Studio 1.0.0 APK](release/root-studio/P780-RootStudio-1.0.0.apk)**
 
@@ -104,16 +108,9 @@ AIDL    com.p780.wirelessprobe.IRootBroker
 
 其他固件/机型不保证可用；请勿在非兼容设备运行内核利用。
 
-## 研究档案
+## 升级维护
 
-本仓库同时公开了这次工作的研究链路：
-
-- [Root Studio 无线架构与自实现 ADB](docs/root-studio/WIRELESS_ARCHITECTURE.md)
-- [P780 LKM / KernelSU 移植研究、失败记录与实机证据](docs/root-studio/LKM_RESEARCH.md)
-- [实机验收摘要](docs/root-studio/VERIFICATION.md)
-- [Root Studio 源码、构建脚本与第三方声明](root-studio/)
-- [发布说明 v1.0.0](docs/releases/root-studio-v1.0.0.md)
-- 既有 P780 设备研究、Elevate 台账、探针与历史发布继续保留在本仓库 `docs/`、`evidence/`、`tools/`、`app/`、`release/`。
+[产品源码](root-studio/) · [验收记录](docs/root-studio/VERIFICATION.md) · [提交检查](CONTRIBUTING.md) · [发布约定](docs/RELEASING.md)
 
 ### 安全与边界
 
@@ -123,10 +120,9 @@ AIDL    com.p780.wirelessprobe.IRootBroker
 - **本地研究签名**：release APK 是本地开发证书签名，不是商店或生产发布签名。
 - **第三方兼容库**：配对原语使用 Apache-2.0 Shizuku v13.6.0 的 arm64 `libadb.so` 兼容组件；正式商业发行前应从审查过的源码重建并复核许可。详见 [THIRD_PARTY_NOTICES](root-studio/docs/THIRD_PARTY_NOTICES.md)。
 
-## 既有研究：Elevate
+## 历史资料
 
-本仓库原有 Elevate Android 应用（设备助手、应用管理与历史研究资料）保留不变。  
-查看 [Elevate 说明](app/elevate/README.md) · [研究状态](docs/STATUS.md) · [目录结构](docs/ARCHITECTURE.md) · [历史版本发布](docs/releases/v1.1.0.md)。
+[研究与证据归档](archive/README.md)收录旧版 Elevate、设备研究和历史计划。根目录 VERSION 的 1.1.0 是旧仓库版本。
 
 ## 许可证
 
