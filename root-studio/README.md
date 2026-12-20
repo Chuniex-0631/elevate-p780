@@ -1,6 +1,6 @@
 # P780 Root Studio
 
-当前正式版本为 **1.2.2 终端布局**，详见 [1.2.2 发布说明](../docs/releases/root-studio-v1.2.2.md) 与 [终端布局与软键盘回归](../docs/root-studio/TERMINAL-LAYOUT-1.2.2.md)。
+当前正式版本为 **1.2.3 终端界面**，详见 [1.2.3 发布说明](../docs/releases/root-studio-v1.2.3.md) 与 [终端界面与验收记录](../docs/root-studio/TERMINAL-UI-1.2.3.md)。
 
 ![P780 Root Studio](docs/rootstudio-banner.png)
 
@@ -21,11 +21,11 @@ Root Studio 聚焦于「取得临时 Root，然后在 App 内安全地使用它�
 
 已移除：RootGrantsActivity、第三方 RootBroker 导出绑定、SuCompatServer、临时 `/system/xbin/su` 部署及 su/KernelSU 产品路线。旧实验源码只存在于 Git 历史。
 
-## 终端界面（1.2.3 开发中）
+## 终端界面（1.2.3 正式发布）
 
 - 已移除全部预设命令按钮。点顶部状态可查看全文和权限提示。
 - 右上角 ⋮ 提供复制全部输出、清屏、重连和请求退出。底部 ↵ 对应原运行按钮。
-- 输入与输出使用相同等宽字号。详见[界面变更及实机验收清单](../docs/root-studio/TERMINAL-UI-1.2.3.md)。
+- 输入与输出使用相同等宽字号。详见[终端界面与验收记录](../docs/root-studio/TERMINAL-UI-1.2.3.md) · [1.2.3 发布说明](../docs/releases/root-studio-v1.2.3.md)。
 
 ## 终端布局与软键盘避让（1.2.2）
 
