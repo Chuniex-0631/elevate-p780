@@ -1,5 +1,6 @@
 """Run the isolated, Android-independent display tests."""
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
@@ -67,7 +68,7 @@ class DisplayTests(unittest.TestCase):
         self.assertIn('StudioSettingsActivity.class', home)
         display = (JAVA/'StudioDisplay.java').read_text(encoding='utf8')
         self.assertIn('getSharedPreferences("studio_display", Context.MODE_PRIVATE)', display)
-        self.assertIn('if (!editable(c)) return false;', display)
+        self.assertIn('if (!expected.canReplace(store.getAll())) return false;', display)
 
     def test_local_diagnostics_have_no_export_path(self):
         for name in ('StudioSettingsActivity.java', 'StudioDisplay.java', 'DiagnosticSummary.java'):
@@ -77,4 +78,18 @@ class DisplayTests(unittest.TestCase):
                 self.assertNotIn(forbidden, source, name)
         screen = (JAVA/'StudioSettingsActivity.java').read_text(encoding='utf8')
         self.assertEqual(screen.count('StudioDisplay.save('), 1)
-        self.assertIn('DiagnosticSummary.preview(code, Build.VERSION.SDK_INT, saved)', screen)
+        self.assertIn('DiagnosticSummary.preview(code, Build.VERSION.SDK_INT, StudioDisplay.read(this))', screen)
+
+    def test_draft_survives_recreation_without_rebasing(self):
+        screen = (JAVA/'StudioSettingsActivity.java').read_text(encoding='utf8')
+        for guard in ['remember(state, "baseline", baseline)', 'remember(state, "draft", draft())',
+                      'baseline = restore(state, "baseline", saved)', 'draft = restore(state, "draft", saved)',
+                      'StudioDisplay.save(this, baseline, draft())']:
+            self.assertIn(guard, screen)
+
+    def test_home_history_excludes_connection_detail(self):
+        home = (JAVA/'MainActivity.java').read_text(encoding='utf8')
+        render = home.split('private void render()')[1].split('private void onPrimary')[0]
+        self.assertEqual(re.findall(r'addLog\((.*?)\);', render), ['h'])
+        flow = (JAVA/'WirelessFlow.java').read_text(encoding='utf8')
+        self.assertNotRegex(flow, r'(?:setContentText|setState)\([^;]*\bhost\b')

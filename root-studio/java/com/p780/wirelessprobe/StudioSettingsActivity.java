@@ -17,11 +17,10 @@ import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
-import android.widget.Toast;
 
 public final class StudioSettingsActivity extends Activity {
     private StudioPalette colors;
-    private DisplayPreferences saved;
+    private DisplayPreferences saved, baseline;
     private ScrollView scroll;
     private TextView sizeLabel, sample;
     private RadioGroup themes;
@@ -129,13 +128,11 @@ public final class StudioSettingsActivity extends Activity {
         follow.setEnabled(editable);
         add(display, follow, 10);
         label(display, "上滑阅读时暂停跟随，回到底部后恢复。关闭后不自动滚动。", 13, false);
+        baseline = saved;
         DisplayPreferences draft = saved;
-        if (editable && state != null && state.containsKey("draftTheme")) {
-            int theme = state.getInt("draftTheme");
-            if (theme >= 0 && theme < DisplayPreferences.Theme.values().length) {
-                draft = DisplayPreferences.of(DisplayPreferences.Theme.values()[theme],
-                        state.getInt("draftSize", 13), state.getBoolean("draftFollow", true));
-            }
+        if (editable && state != null && state.containsKey("draftMode")) {
+            baseline = restore(state, "baseline", saved);
+            draft = restore(state, "draft", saved);
         }
         showDraft(draft);
         themes.setOnCheckedChangeListener((group, id) -> preview());
@@ -146,8 +143,14 @@ public final class StudioSettingsActivity extends Activity {
         });
         if (editable) {
             action(root, "保存并返回", true, v -> {
-                if (StudioDisplay.save(this, draft())) finish();
-                else Toast.makeText(this, "设置版本已变化，未覆盖原设置", Toast.LENGTH_LONG).show();
+                if (StudioDisplay.save(this, baseline, draft())) {
+                    finish();
+                    return;
+                }
+                new AlertDialog.Builder(this)
+                        .setTitle("设置已更新")
+                        .setMessage("其他页面或新版本已经修改设置。未覆盖现有值，请返回后重新打开设置。")
+                        .setPositiveButton("返回", (dialog, which) -> finish()).show();
             });
             action(root, "恢复默认值", false, v -> new AlertDialog.Builder(this)
                     .setTitle("恢复显示默认值？")
@@ -196,15 +199,25 @@ public final class StudioSettingsActivity extends Activity {
             // The preview reports an unknown version without exposing exception text.
         }
         new AlertDialog.Builder(this).setTitle("本地诊断摘要")
-                .setMessage(DiagnosticSummary.preview(code, Build.VERSION.SDK_INT, saved))
+                .setMessage(DiagnosticSummary.preview(code, Build.VERSION.SDK_INT, StudioDisplay.read(this)))
                 .setPositiveButton("关闭", null).show();
     }
 
+    private static DisplayPreferences restore(Bundle state, String key, DisplayPreferences fallback) {
+        return DisplayPreferences.restore(state.getString(key + "Mode"),
+                state.getInt(key + "Size", fallback.textSp),
+                state.getBoolean(key + "Follow", fallback.followOutput), fallback);
+    }
+
+    private static void remember(Bundle state, String key, DisplayPreferences value) {
+        state.putString(key + "Mode", value.theme.name());
+        state.putInt(key + "Size", value.textSp);
+        state.putBoolean(key + "Follow", value.followOutput);
+    }
+
     @Override protected void onSaveInstanceState(Bundle state) {
-        DisplayPreferences value = draft();
-        state.putInt("draftTheme", value.theme.ordinal());
-        state.putInt("draftSize", value.textSp);
-        state.putBoolean("draftFollow", value.followOutput);
+        remember(state, "baseline", baseline);
+        remember(state, "draft", draft());
         state.putInt("scrollY", scroll.getScrollY());
         super.onSaveInstanceState(state);
     }

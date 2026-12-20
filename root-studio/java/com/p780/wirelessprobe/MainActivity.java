@@ -33,7 +33,7 @@ public final class MainActivity extends Activity {
     private TextView headline,detail,logView,pairStep,rootStep,terminalStep,statusBadge;
     private Button primary,openSettings,openTerminal,testRoot;
     private final StringBuilder logs=new StringBuilder();
-    private String lastKey="";
+    private String lastKey="", lastLoggedState="";
 
     private int dp(int v){return Math.round(v*getResources().getDisplayMetrics().density);}
     private GradientDrawable round(int color,int radius){GradientDrawable g=new GradientDrawable();g.setColor(color);g.setCornerRadius(dp(radius));return g;}
@@ -200,13 +200,17 @@ public final class MainActivity extends Activity {
         statusBadge.setText(s.equals(WirelessFlow.S_ROOT_ACTIVE)?"● 已激活":s.equals(WirelessFlow.S_READY)?"● 已连接":s.equals(WirelessFlow.S_ROOTING)?"● 处理中":s.equals(WirelessFlow.S_ERROR)||s.equals(WirelessFlow.S_PAIR_FAILED)?"● 需要处理":"● 独立会话");
         statusBadge.setTextColor(col);headline.setText(h);headline.setTextColor(col);detail.setText(d);
         primary.setText(label);primary.setEnabled(enabled);primary.setTextColor(enabled?colors.onAccent:colors.muted);primary.setBackgroundTintList(ColorStateList.valueOf(enabled?col:colors.button));
-        boolean active=s.equals(WirelessFlow.S_ROOT_ACTIVE);testRoot.setVisibility(active?View.VISIBLE:View.INVISIBLE);testRoot.setEnabled(active);
+        boolean active=s.equals(WirelessFlow.S_ROOT_ACTIVE);testRoot.setVisibility(active?View.VISIBLE:View.GONE);testRoot.setEnabled(active);
         boolean pairDone=active||s.equals(WirelessFlow.S_READY)||s.equals(WirelessFlow.S_ROOTING);
         boolean pairBusy=s.equals(WirelessFlow.S_SCANNING_PAIR)||s.equals(WirelessFlow.S_AWAITING_CODE)||s.equals(WirelessFlow.S_PAIRING)||s.equals(WirelessFlow.S_SCANNING_CONNECT);
         pairStep.setText((pairDone?"✓ ":"① ")+"配对无线调试  "+(pairDone?"已完成":pairBusy?"进行中":"未开始"));pairStep.setTextColor(pairDone?colors.success:pairBusy?colors.warning:colors.text);
         rootStep.setText((active?"✓ ":s.equals(WirelessFlow.S_ROOTING)?"… ":"② ")+"启动临时 Root  "+(active?"已激活":s.equals(WirelessFlow.S_ROOTING)?"进行中":"待开始"));rootStep.setTextColor(active?colors.success:s.equals(WirelessFlow.S_ROOTING)?colors.warning:colors.muted);
         terminalStep.setText("③ 使用 App 内 Root 终端  "+(active?"已就绪":"Root 激活后可用"));terminalStep.setTextColor(active?colors.accent:colors.muted);
-        addLog(h+(d==null||d.isEmpty()?"":" · "+d));
+        // Detail can contain transient endpoints. Keep only a fixed UI heading in history.
+        if (!h.equals(lastLoggedState)) {
+            addLog(h);
+            lastLoggedState = h;
+        }
         if(active) RootBrokerService.updateSessionNotification(this,"临时 Root 已激活 · 点击打开 Root 终端",d);
     }
     private void onPrimary(){

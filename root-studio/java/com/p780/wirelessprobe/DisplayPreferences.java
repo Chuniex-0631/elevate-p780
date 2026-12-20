@@ -30,6 +30,17 @@ final class DisplayPreferences {
                 Math.max(12, Math.min(24, size)), follow);
     }
 
+    boolean canReplace(Map<String, ?> current) {
+        return supported(current) && values().equals(read(current).values());
+    }
+
+    static DisplayPreferences restore(String name, int size, boolean follow, DisplayPreferences fallback) {
+        for (Theme valid : Theme.values()) {
+            if (valid.name().equals(name)) return of(valid, size, follow);
+        }
+        return fallback;
+    }
+
     boolean shouldFollow(boolean atBottom) {
         return followOutput && atBottom;
     }

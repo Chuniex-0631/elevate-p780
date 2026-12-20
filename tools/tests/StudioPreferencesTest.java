@@ -48,6 +48,15 @@ public final class StudioPreferencesTest {
                 }
             }
         }
+        check(defaults.canReplace(new HashMap<>()));
+        check(defaults.canReplace(defaults.values()));
+        check(!defaults.canReplace(p.values()));
+        check(!defaults.canReplace(input));
+        check(DisplayPreferences.restore(null, 14, true, defaults) == defaults);
+        check(DisplayPreferences.restore("FUTURE_THEME", 14, false, defaults) == defaults);
+        DisplayPreferences restored = DisplayPreferences.restore("DARK", 24, false, defaults);
+        check(restored.values().equals(p.values()));
+        check(!restored.canReplace(defaults.values()));
         check(!DiagnosticSummary.preview(-1, 200, defaults).contains("200"));
     }
 }

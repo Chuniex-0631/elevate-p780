@@ -21,9 +21,10 @@ final class StudioDisplay {
         return DisplayPreferences.supported(file(c).getAll());
     }
 
-    static boolean save(Context c, DisplayPreferences prefs) {
-        if (!editable(c)) return false;
-        file(c).edit().putInt("schema", 1).putString("theme", prefs.theme.name())
+    static boolean save(Context c, DisplayPreferences expected, DisplayPreferences prefs) {
+        SharedPreferences store = file(c);
+        if (!expected.canReplace(store.getAll())) return false;
+        store.edit().putInt("schema", 1).putString("theme", prefs.theme.name())
                 .putInt("textSp", prefs.textSp).putBoolean("followOutput", prefs.followOutput).apply();
         return true;
     }

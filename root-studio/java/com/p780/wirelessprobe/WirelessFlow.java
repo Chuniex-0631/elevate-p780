@@ -56,7 +56,7 @@ final class WirelessFlow {
                         log("PAIR_SERVICE_RESOLVED");
                         if(!host.isEmpty()&&port>0){
                             save(c,"pair_host",host);save(c,"pair_port",String.valueOf(port));
-                            setState(c,S_AWAITING_CODE,"已发现 "+host+":"+port+"，请从通知栏输入系统显示的 6 位配对码");
+                            setState(c,S_AWAITING_CODE,"已发现配对服务，请从通知栏输入系统显示的 6 位配对码");
                             notificationPrompt(c,host,port);
                         }
                     }
@@ -119,7 +119,7 @@ final class WirelessFlow {
         Intent open=new Intent(c,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent content=PendingIntent.getActivity(c,102,open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
         Notification n=new Notification.Builder(c,CHANNEL_PAIR).setVisibility(Notification.VISIBILITY_SECRET).setSmallIcon(android.R.drawable.ic_lock_lock)
-                .setContentTitle("发现无线调试配对服务").setContentText(host+":"+port+" · 点按输入配对码")
+                .setContentTitle("发现无线调试配对服务").setContentText("点按输入配对码")
                 .setContentIntent(content).setAutoCancel(false).setOngoing(true).addAction(action).build();
         nm(c).notify(NOTIFY_PAIR,n);log("PAIR_NOTIFICATION_SHOWN");
     }
@@ -167,13 +167,13 @@ final class WirelessFlow {
                         log("CONNECT_SERVICE_RESOLVED");
                         if(host.isEmpty()||port<=0)return;
                         save(c,"conn_host",host);save(c,"conn_port",String.valueOf(port));
-                        setState(c,S_READY,"无线调试已连接 "+host+":"+port+"，可以启动临时 Root 会话");
+                        setState(c,S_READY,"无线调试已连接，可以启动临时 Root 会话");
                         nm(c).cancel(NOTIFY_PAIR);
                         Intent i=new Intent(c,AdbReceiver.class).setAction("com.p780.wirelessprobe.START_ROOT")
                                 .putExtra("host",host).putExtra("port",port).putExtra("command","@ROOT@");
                         PendingIntent start=PendingIntent.getBroadcast(c,103,i,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
                         channel(c);Notification.Builder b=new Notification.Builder(c,CHANNEL_PAIR).setVisibility(Notification.VISIBILITY_SECRET).setSmallIcon(android.R.drawable.ic_lock_lock)
-                                .setContentTitle("无线调试连接就绪").setContentText(host+":"+port+" · 点击启动临时 Root").setAutoCancel(false).setOngoing(true).setContentIntent(start)
+                                .setContentTitle("无线调试连接就绪").setContentText("点击启动临时 Root").setAutoCancel(false).setOngoing(true).setContentIntent(start)
                                 .addAction(new Notification.Action.Builder(android.R.drawable.ic_media_play,"启动 Root 会话",start).build());
                         nm(c).notify(NOTIFY_CONNECT,b.build());log("CONNECT_NOTIFICATION_SHOWN");
                     }

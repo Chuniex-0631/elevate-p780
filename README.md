@@ -14,7 +14,7 @@
 
 ## 版本与下载
 
-[1.2.0 开发版说明](docs/root-studio/PLAN-1.2.0.md) · 新增显示设置和本地诊断预览。下方发布包尚未包含这些改动。
+[1.2.0 主线源码说明](docs/root-studio/PLAN-1.2.0.md) · [回归报告](docs/root-studio/REGRESSION-1.2.0.md) · 新增显示设置和本地诊断预览。下方发布包尚未包含这些改动。
 
 > **当前发布版为 1.1.0。** 产品重心改为 App 自己的临时 Root 与内置 Root 终端；第三方授权管理器、RootBroker 对外接口和 su 兼容层均已取消。
 
