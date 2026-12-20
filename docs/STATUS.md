@@ -4,6 +4,7 @@
 
 | 范围 | 基准 | 说明 |
 |---|---|---|
+| 界面评审 | [1.2.1 未发布](root-studio/UI-1.2.1.md) | 通用界面与隐私改动，尚未真机验证 |
 | 已发布 | [root-studio-v1.2.0](releases/root-studio-v1.2.0.md) | 61be823 + Android11 启动修复，versionCode 12。内置终端、显示与隐私、本地诊断 |
 | 历史发布 | [root-studio-v1.1.0](releases/root-studio-v1.1.0.md) | cdb34fe，versionCode 11。内置终端，取消第三方授权管理 |
 | 当前发布 | [1.2.0](releases/root-studio-v1.2.0.md) | [计划](root-studio/PLAN-1.2.0.md) · [回归](root-studio/REGRESSION-1.2.0.md) · [实机验收](root-studio/VERIFY-1.2.0.md) |

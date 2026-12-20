@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P780 · 1.2.1 设置交互稿</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#dfe9ed;color:#142638;font:15px/1.5 system-ui,"Noto Sans CJK SC",sans-serif}
+main{width:min(100%,420px);height:100dvh;margin:auto;display:flex;flex-direction:column;--bg:#eff4f7;--panel:white;--ink:#142638;--dim:#45596c;--accent:#005c79;--soft:#dce9ef;--on:white;background:var(--bg);color:var(--ink)}
+.dark{--bg:#090e14;--panel:#141d27;--ink:#eaf1f7;--dim:#a4b8cb;--soft:#203040;--accent:#60d2ff;--on:#081623}
+@media(min-width:600px){main{margin:3vh auto;height:94dvh;border-radius:26px;overflow:hidden;box-shadow:0 16px 60px #1233}}
+header,.row{display:flex;align-items:center;justify-content:space-between}
+header{background:var(--panel);padding:6px 10px}
+article{overflow:auto;padding:14px 16px 24px}
+h1,h2,p{margin:0}h1{font-size:19px}h2{font-size:17px}
+p,small{font-size:14px;color:var(--dim)}p{margin-top:8px}
+section{padding:16px;border-radius:16px;margin-top:16px;background:var(--panel)}
+button,label{font:inherit;cursor:pointer}
+button{color:var(--ink);background:var(--soft);border:none;border-radius:12px;width:100%;margin-top:12px;min-height:48px}
+header button{width:auto;min-width:68px;margin:0;color:var(--accent);background:transparent}
+button:disabled{background:var(--soft);color:var(--dim);cursor:default}
+#save:enabled,.themes label:has(:checked){background:var(--accent);color:var(--on);font-weight:bold}
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:12px 0 16px}
+.themes label{display:grid;place-items:center;min-height:48px;border-radius:14px;position:relative;background:var(--soft);font-size:14px}
+.themes input{position:absolute;opacity:0}
+.themes label:has(:focus-visible){outline:3px solid var(--accent)}
+input{accent-color:var(--accent)}input[type=range]{width:100%;height:44px;margin:0}
+input[type=checkbox]{width:24px;height:24px}
+#sample{padding:14px;border-radius:14px;background:#dce9ef;color:#142638;font-family:monospace;overflow-wrap:anywhere}
+#sample.dark{background:#203040;color:#eaf1f7}
+#sizeText{color:var(--accent);font-weight:bold}
+dialog{background:var(--panel);color:var(--ink);border:0;border-radius:16px;width:min(86%,340px);padding:20px;white-space:pre-line}
+dialog::backdrop{background:#08162380}
+footer{padding-top:18px;text-align:center;color:var(--dim);font-size:12px}
+@media(max-width:294px){.themes{grid-template-columns:1fr}}
+</style>
+<main>
+<header><button id="back">返回</button><h1>设置</h1><button id="save" disabled>保存</button></header>
+<article>
+<small id="state" aria-live="polite"></small>
+<section><h2>外观</h2>
+<div class="themes" role="radiogroup" aria-label="主题">
+<label><input name="theme" type="radio" value="跟随系统" checked>跟随系统</label>
+<label><input name="theme" type="radio" value="浅色">浅色</label>
+<label><input name="theme" type="radio" value="深色">深色</label>
+</div>
+<label class="row" for="font"><strong>输出字号</strong><output id="sizeText"></output></label>
+<input id="font" type="range" min="12" max="24" value="13">
+<div id="sample">显示预览　Aa 0123<br>中文与符号 · ✓</div>
+</section>
+<section><label class="row" style="min-height:48px"><strong>自动跟随输出</strong><input type="checkbox" role="switch" id="follow" checked></label>
+<p>开启后，仅在底部跟随新内容。上滑时暂停。</p></section>
+<section><h2>隐私与诊断</h2><p>只在本机显示版本和已保存的偏好。不含日志、设备标识或凭据。</p><button id="summary">查看本地摘要</button></section>
+<button id="reset">恢复显示默认值</button>
+<footer>P780 · 1.2.1 设置交互稿<br>仅模拟当前页面，刷新后重置</footer>
+</article>
+<dialog><h2 id="heading"></h2><p id="message"></p><button id="accept"></button><button id="cancel">取消</button></dialog>
+</main>
+<script>
+const $=s=>document.querySelector(s), id=s=>$('#'+s);
+const read=()=>({theme:$('[name=theme]:checked').value,sp:id('font').value,follow:id('follow').checked});
+const defaults=read(), media=matchMedia('(prefers-color-scheme:dark)');
+let saved=defaults;
+const dark=p=>p.theme==='深色'||(p.theme==='跟随系统'&&media.matches);
+function paint(){
+ const d=read(),changed=JSON.stringify(d)!==JSON.stringify(saved);
+ id('save').disabled=!changed;
+ id('state').textContent=changed?'正在预览 · 修改尚未保存':'显示与隐私 · 当前设置';
+ $('main').classList.toggle('dark',dark(saved));
+ id('sample').classList.toggle('dark',dark(d));
+ id('sample').style.fontSize=d.sp+'px';id('sizeText').textContent=d.sp+' sp';
+}
+function restore(d){
+ document.querySelectorAll('[name=theme]').forEach(x=>x.checked=x.value===d.theme);
+ id('font').value=d.sp;id('follow').checked=d.follow;paint();
+}
+function ask(title,body,ok,fn){
+ id('heading').textContent=title;id('message').textContent=body;id('accept').textContent=ok;
+ id('cancel').hidden=!fn;id('cancel').onclick=()=>$('dialog').close();
+ id('accept').onclick=()=>{$('dialog').close();if(fn)fn()};$('dialog').showModal();
+}
+document.addEventListener('input',paint);media.addEventListener('change',paint);
+id('save').onclick=()=>{saved=read();paint();id('state').textContent='已保存至本次预览'};
+id('reset').onclick=()=>ask('恢复显示默认值？','点顶部保存后才会生效。','恢复预览',()=>restore(defaults));
+id('back').onclick=()=>id('save').disabled?ask('返回首页','原型只包含设置页面。','关闭'):ask('放弃未保存的修改？','返回后保留原来的设置。','放弃修改',()=>restore(saved));
+id('summary').onclick=()=>ask('本地诊断摘要 · 示例','版本代码 12\nAndroid API 30\n主题 '+saved.theme+'\n显示字号 '+saved.sp+' sp\n跟随输出 '+(saved.follow?'开':'关'),'关闭');
+paint();
+</script>
+</html>

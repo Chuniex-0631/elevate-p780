@@ -1,5 +1,7 @@
 # P780 Root Studio <sub>by Chuniex-0631</sub>
 
+> 1.2.1 界面评审分支 · [交互变更与待验收项](docs/root-studio/UI-1.2.1.md) · [设置页原型](docs/root-studio/settings-1.2.1.html)。正式版本仍为 1.2.0。
+
 [当前状态](docs/STATUS.md) · [产品文档](docs/root-studio/README.md) · [维护计划](docs/NEXT_STEPS.md) · [变更记录](root-studio/CHANGELOG.md) · [历史归档](archive/README.md)
 
 ![P780 Root Studio](root-studio/docs/rootstudio-banner.png)

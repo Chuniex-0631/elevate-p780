@@ -93,3 +93,28 @@ class DisplayTests(unittest.TestCase):
         self.assertEqual(re.findall(r'addLog\((.*?)\);', render), ['h'])
         flow = (JAVA/'WirelessFlow.java').read_text(encoding='utf8')
         self.assertNotRegex(flow, r'(?:setContentText|setState)\([^;]*\bhost\b')
+
+    def test_settings_layout_and_dirty_state(self):
+        self.run_java('SettingsLayoutTest', 'SettingsLayout.java', 'DisplayPreferences.java')
+
+    def test_single_navigation_and_history(self):
+        home = (JAVA/'MainActivity.java').read_text(encoding='utf8')
+        self.assertEqual(home.count('StudioSettingsActivity.class'), 1)
+        self.assertEqual(home.count('openRootTerminal();'), 1)
+        self.assertNotIn('testRoot()', home)
+        self.assertIn('historyExpanded ? View.VISIBLE : View.GONE', home)
+        self.assertNotIn('putString("logs"', home)
+
+    def test_settings_save_and_exit(self):
+        screen = (JAVA/'StudioSettingsActivity.java').read_text(encoding='utf8')
+        self.assertIn('save.setEnabled(changed)', screen)
+        self.assertIn('back.setOnClickListener(v -> onBackPressed())', screen)
+        self.assertIn('放弃未保存的修改', screen)
+        self.assertIn('follow.setOnCheckedChangeListener', screen)
+        self.assertNotIn('取消修改', screen)
+        self.assertIn('page.addView(bar', screen)
+        self.assertIn('page.addView(scroll', screen)
+
+    def test_android11_deferred_bars(self):
+        code = (JAVA/'StudioDisplay.java').read_text(encoding='utf8')
+        self.assertLess(code.index('window.getDecorView().post('), code.index('window.getInsetsController()'))

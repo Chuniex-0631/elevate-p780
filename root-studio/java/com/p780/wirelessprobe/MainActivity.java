@@ -31,7 +31,8 @@ public final class MainActivity extends Activity {
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     private boolean running=false, verified=false;
     private TextView headline,detail,logView,pairStep,rootStep,terminalStep,statusBadge;
-    private Button primary,openSettings,openTerminal,testRoot;
+    private Button primary,openSettings;
+    private boolean historyExpanded;
     private final StringBuilder logs=new StringBuilder();
     private String lastKey="", lastLoggedState="";
 
@@ -49,6 +50,7 @@ public final class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle state){
         super.onCreate(state);
+        historyExpanded = state != null && state.getBoolean("historyExpanded");
         buildHome(StudioDisplay.read(this));
         try{startForegroundService(new Intent(this,RootBrokerService.class));}catch(RuntimeException e){Log.e("P780Wireless","notification start "+e.getClass().getSimpleName());}
     }
@@ -61,49 +63,70 @@ public final class MainActivity extends Activity {
         LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(dp(18),dp(22),dp(18),dp(26));
         scroll.addView(root,new ScrollView.LayoutParams(-1,-2));
 
-        TextView eye=text("P780  /  TEMPORARY ROOT",11,colors.accent,true);eye.setLetterSpacing(.12f);root.addView(eye,new LinearLayout.LayoutParams(-1,-2));
-        TextView title=text("P780 Root Studio",29,colors.text,true);LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(-1,-2);tp.topMargin=dp(6);root.addView(title,tp);
-        TextView sub=text("独立无线调试会话 · 临时 Root · 内置 Root 终端",13,colors.muted,false);LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,-2);sp.topMargin=dp(5);root.addView(sub,sp);
-
-        Button preferences = button("显示与隐私  ·  本地诊断", colors.button, colors.text);
+        LinearLayout masthead = new LinearLayout(this);
+        masthead.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        root.addView(masthead, new LinearLayout.LayoutParams(-1,-2));
+        boolean stack = getResources().getConfiguration().screenWidthDp < 350
+                || getResources().getConfiguration().fontScale > 1.2f;
+        masthead.setOrientation(stack ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+        TextView title = text("P780 Root Studio", 23, colors.text, true);
+        title.setAccessibilityHeading(true);
+        masthead.addView(title, stack ? new LinearLayout.LayoutParams(-1,-2)
+                : new LinearLayout.LayoutParams(0,-2,1));
+        Button preferences = button("设置", colors.button, colors.text);
+        preferences.setContentDescription("设置，显示与本地诊断");
         preferences.setOnClickListener(v -> startActivity(new Intent(this, StudioSettingsActivity.class)));
-        LinearLayout.LayoutParams settingsLayout = new LinearLayout.LayoutParams(-1, -2);
-        settingsLayout.topMargin = dp(14);
-        root.addView(preferences, settingsLayout);
+        masthead.addView(preferences, new LinearLayout.LayoutParams(stack ? -1 : -2,-2));
+        TextView notice = text("仅限自有设备。关闭应用不会恢复系统权限。", 14, colors.muted, false);
+        notice.setPadding(0,dp(9),0,0);
+        root.addView(notice,new LinearLayout.LayoutParams(-1,-2));
 
         LinearLayout status=card();LinearLayout.LayoutParams stp=new LinearLayout.LayoutParams(-1,-2);stp.topMargin=dp(16);root.addView(status,stp);
         statusBadge=text("准备就绪",12,colors.accent,true);status.addView(statusBadge,new LinearLayout.LayoutParams(-1,-2));
         headline=text("",23,colors.text,true);LinearLayout.LayoutParams hp=new LinearLayout.LayoutParams(-1,-2);hp.topMargin=dp(8);status.addView(headline,hp);
+        headline.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         detail=text("",13,colors.muted,false);LinearLayout.LayoutParams dp1=new LinearLayout.LayoutParams(-1,-2);dp1.topMargin=dp(8);status.addView(detail,dp1);
 
         primary=button("开始自动配对",colors.accent,colors.onAccent);LinearLayout.LayoutParams p1=new LinearLayout.LayoutParams(-1,-2);p1.topMargin=dp(14);root.addView(primary,p1);
         primary.setOnClickListener(v->onPrimary());
 
-        LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,-2);rp.topMargin=dp(9);root.addView(row,rp);
-        openSettings=button("无线调试设置",colors.button,colors.text);openTerminal=button("Root 终端",colors.button,colors.text);
-        LinearLayout.LayoutParams a=new LinearLayout.LayoutParams(0,-2,1f);a.rightMargin=dp(8);row.addView(openSettings,a);row.addView(openTerminal,new LinearLayout.LayoutParams(0,-2,1f));
+        openSettings = button("系统开发者选项", colors.button, colors.text);
+        LinearLayout.LayoutParams options = new LinearLayout.LayoutParams(-1,-2);
+        options.topMargin = dp(8);
+        root.addView(openSettings, options);
         openSettings.setOnClickListener(v->{try{startActivity(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS));}catch(Exception e){toast("无法打开开发者选项："+e.getMessage());}});
-        openTerminal.setOnClickListener(v->openRootTerminal());
-
-        testRoot=button("验证 Root 身份（执行 id）",colors.button,colors.success);LinearLayout.LayoutParams tp2=new LinearLayout.LayoutParams(-1,-2);tp2.topMargin=dp(9);root.addView(testRoot,tp2);testRoot.setOnClickListener(v->testRoot());
-
         LinearLayout steps=card();LinearLayout.LayoutParams slp=new LinearLayout.LayoutParams(-1,-2);slp.topMargin=dp(14);root.addView(steps,slp);
-        TextView sh=text("使用步骤",12,colors.muted,true);steps.addView(sh,new LinearLayout.LayoutParams(-1,-2));
+        TextView sh=text("状态概览",16,colors.text,true);steps.addView(sh,new LinearLayout.LayoutParams(-1,-2));
         pairStep=text("",14,colors.muted,true);LinearLayout.LayoutParams q1=new LinearLayout.LayoutParams(-1,-2);q1.topMargin=dp(12);steps.addView(pairStep,q1);
         rootStep=text("",14,colors.muted,true);LinearLayout.LayoutParams q2=new LinearLayout.LayoutParams(-1,-2);q2.topMargin=dp(11);steps.addView(rootStep,q2);
         terminalStep=text("",14,colors.muted,true);LinearLayout.LayoutParams q3=new LinearLayout.LayoutParams(-1,-2);q3.topMargin=dp(11);steps.addView(terminalStep,q3);
 
-        LinearLayout guide=card();LinearLayout.LayoutParams glp=new LinearLayout.LayoutParams(-1,-2);glp.topMargin=dp(10);root.addView(guide,glp);
-        TextView gh=text("如何开始",12,colors.muted,true);guide.addView(gh,new LinearLayout.LayoutParams(-1,-2));
-        TextView gt=text("1. 点“无线调试设置”，打开“无线调试”并允许当前网络。\n2. 返回本页点“开始自动配对”，再在系统设置点击“使用配对码配对设备”。\n3. 下拉通知栏，点“输入配对码”，输入系统显示的 6 位数字。\n4. 配对完成后返回本页，点“启动临时 Root 会话”。\n\n无线调试由 Android 系统要求，每次重启后需要重新开启。",13,colors.muted,false);gt.setPadding(0,dp(9),0,0);guide.addView(gt,new LinearLayout.LayoutParams(-1,-2));
+        TextView caution = text("退出终端与恢复设备安全状态是两件事。等待超时也不能确认后台任务已结束。", 13, colors.muted, false);
+        caution.setPadding(0,dp(12),0,0);
+        steps.addView(caution,new LinearLayout.LayoutParams(-1,-2));
 
         LinearLayout logCard=card();LinearLayout.LayoutParams llp=new LinearLayout.LayoutParams(-1,-2);llp.topMargin=dp(10);root.addView(logCard,llp);
-        TextView lh=text("运行记录",12,colors.muted,true);logCard.addView(lh,new LinearLayout.LayoutParams(-1,-2));
+        Button history = button("", colors.button, colors.text);
+        logCard.addView(history, new LinearLayout.LayoutParams(-1,-2));
         logView=text(logs.length() == 0 ? "等待操作…" : logs.toString(),display.textSp,colors.muted,false);logView.setTypeface(Typeface.MONOSPACE);logView.setPadding(dp(10),dp(10),dp(10),dp(10));logView.setBackground(round(colors.inset,12));LinearLayout.LayoutParams lvp=new LinearLayout.LayoutParams(-1,-2);lvp.topMargin=dp(9);logCard.addView(logView,lvp);
-        TextView footer=text("Root Studio  ·  仅限自有兼容设备  ·  临时 Root 重启失效",11,colors.muted,false);footer.setGravity(android.view.Gravity.CENTER);LinearLayout.LayoutParams fp=new LinearLayout.LayoutParams(-1,-2);fp.topMargin=dp(16);root.addView(footer,fp);
-
+        updateHistory(history);
+        history.setOnClickListener(v -> {
+            historyExpanded = !historyExpanded;
+            updateHistory(history);
+        });
         setContentView(scroll);
 
+    }
+
+    private void updateHistory(Button history) {
+        history.setText(historyExpanded ? "收起运行记录" : "查看运行记录");
+        history.setStateDescription(historyExpanded ? "已展开" : "已收起");
+        logView.setVisibility(historyExpanded ? View.VISIBLE : View.GONE);
+    }
+
+    @Override protected void onSaveInstanceState(Bundle state) {
+        state.putBoolean("historyExpanded", historyExpanded);
+        super.onSaveInstanceState(state);
     }
 
     private final Runnable refresh = () -> {
@@ -200,7 +223,7 @@ public final class MainActivity extends Activity {
         statusBadge.setText(s.equals(WirelessFlow.S_ROOT_ACTIVE)?"● 已激活":s.equals(WirelessFlow.S_READY)?"● 已连接":s.equals(WirelessFlow.S_ROOTING)?"● 处理中":s.equals(WirelessFlow.S_ERROR)||s.equals(WirelessFlow.S_PAIR_FAILED)?"● 需要处理":"● 独立会话");
         statusBadge.setTextColor(col);headline.setText(h);headline.setTextColor(col);detail.setText(d);
         primary.setText(label);primary.setEnabled(enabled);primary.setTextColor(enabled?colors.onAccent:colors.muted);primary.setBackgroundTintList(ColorStateList.valueOf(enabled?col:colors.button));
-        boolean active=s.equals(WirelessFlow.S_ROOT_ACTIVE);testRoot.setVisibility(active?View.VISIBLE:View.GONE);testRoot.setEnabled(active);
+        boolean active=s.equals(WirelessFlow.S_ROOT_ACTIVE);
         boolean pairDone=active||s.equals(WirelessFlow.S_READY)||s.equals(WirelessFlow.S_ROOTING);
         boolean pairBusy=s.equals(WirelessFlow.S_SCANNING_PAIR)||s.equals(WirelessFlow.S_AWAITING_CODE)||s.equals(WirelessFlow.S_PAIRING)||s.equals(WirelessFlow.S_SCANNING_CONNECT);
         pairStep.setText((pairDone?"✓ ":"① ")+"配对无线调试  "+(pairDone?"已完成":pairBusy?"进行中":"未开始"));pairStep.setTextColor(pairDone?colors.success:pairBusy?colors.warning:colors.text);
@@ -226,10 +249,6 @@ public final class MainActivity extends Activity {
         WirelessFlow.setState(this,WirelessFlow.S_ROOTING,"正在通过自己的无线 ADB 部署并启动临时 Root…");
         Intent i=new Intent(this,AdbReceiver.class).setAction("com.p780.wirelessprobe.START_ROOT").putExtra("host",host).putExtra("port",Integer.parseInt(port)).putExtra("command","@ROOT@");sendBroadcast(i);
         addLog("已发送启动请求");
-    }
-    private void testRoot(){
-        final String token=getSharedPreferences("p780_wireless",MODE_PRIVATE).getString("root_token","");
-        worker.execute(()->{try{RootSession.ExecResult r=RootSession.exec(token,"id; cat /proc/sys/kernel/random/boot_id",10000);main.post(()->addLog("Root 终端 exit="+r.exitCode));}catch(Exception e){main.post(()->addLog("验证失败，请检查会话状态"));}});
     }
     private void openRootTerminal(){
         if(!WirelessFlow.S_ROOT_ACTIVE.equals(WirelessFlow.state(this))){toast("请先启动临时 Root 会话");return;}

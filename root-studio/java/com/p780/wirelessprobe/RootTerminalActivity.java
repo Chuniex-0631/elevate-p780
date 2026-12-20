@@ -59,9 +59,9 @@ public final class RootTerminalActivity extends Activity {
         root.setPadding(dp(14),dp(14),dp(14),dp(12));
 
         LinearLayout head=new LinearLayout(this);head.setOrientation(LinearLayout.HORIZONTAL);head.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title=new TextView(this);title.setText("ROOT TERMINAL");title.setTextColor(colors.accent);title.setTextSize(18);title.setTypeface(Typeface.MONOSPACE,Typeface.BOLD);title.setLetterSpacing(.12f);
+        TextView title=new TextView(this);title.setText("终端");title.setTextColor(colors.accent);title.setTextSize(18);title.setTypeface(Typeface.MONOSPACE,Typeface.BOLD);title.setLetterSpacing(.12f);
         head.addView(title,new LinearLayout.LayoutParams(0,-2,1));
-        Button close=btn("关闭",colors.button,colors.text);head.addView(close,new LinearLayout.LayoutParams(-2,-2));
+        Button close=btn("返回",colors.button,colors.text);head.addView(close,new LinearLayout.LayoutParams(-2,-2));
         root.addView(head);
         status=new TextView(this);status.setText("● 正在连接 root shell…");status.setTextColor(colors.warning);status.setTextSize(12);status.setTypeface(Typeface.MONOSPACE);
         LinearLayout.LayoutParams slp=new LinearLayout.LayoutParams(-1,-2);slp.topMargin=dp(3);slp.bottomMargin=dp(8);root.addView(status,slp);
@@ -83,23 +83,32 @@ public final class RootTerminalActivity extends Activity {
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(-1, -2);
         tlp.topMargin = dp(7);
         root.addView(toolStrip, tlp);
-        Button clear=btn("清屏",colors.button,colors.text),copy=btn("复制输出",colors.button,colors.text),reconnect=btn("重连",colors.button,colors.text),close2=btn("退出终端",colors.button,colors.error);
+        Button clear=btn("清屏",colors.button,colors.text),copy=btn("复制输出",colors.button,colors.text),reconnect=btn("重连",colors.button,colors.text),close2=btn("请求退出",colors.button,colors.error);
         for(Button x:new Button[]{clear,copy,reconnect,close2}){LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,-2,1f);lp.rightMargin=dp(5);tools.addView(x,lp);}
-        clear.setOnClickListener(v -> resetDisplay());
+        clear.setOnClickListener(v -> new android.app.AlertDialog.Builder(this)
+                .setTitle("清空屏幕上的输出？")
+                .setMessage("已显示的内容无法撤销。清屏不会结束后台任务。")
+                .setNegativeButton("取消", null)
+                .setPositiveButton("清屏", (dialog, which) -> resetDisplay()).show());
         copy.setOnClickListener(v -> {
             final CharSequence snapshot = output.getText().toString();
             new android.app.AlertDialog.Builder(this)
-                    .setTitle("复制当前终端内容？")
+                    .setTitle("复制全部输出到系统剪贴板？")
                     .setMessage("内容可能包含设备标识或凭据。其他应用可能读取系统剪贴板。")
                     .setNegativeButton("取消", null)
                     .setPositiveButton("确认复制", (dialog, which) -> {
                         ClipboardManager cm = getSystemService(ClipboardManager.class);
                         cm.setPrimaryClip(ClipData.newPlainText("Terminal", snapshot));
-                        toast("已复制选定的内容");
+                        toast("已复制确认前的全部输出");
                     }).show();
         });
         reconnect.setOnClickListener(v->{closeShell();connect();});
-        close2.setOnClickListener(v->{send("exit");});
+        close2.setOnClickListener(v -> new android.app.AlertDialog.Builder(this)
+                .setTitle("请求退出当前终端？")
+                .setMessage("该请求不会恢复系统权限，也不能确认后台任务是否已经停止。")
+                .setNegativeButton("取消", null)
+                .setPositiveButton("请求退出", (dialog, which) -> send("exit")).show());
+        close.setContentDescription("返回首页，不代表系统权限已恢复");
         close.setOnClickListener(v->finish());
 
         scroll=new ScrollView(this);scroll.setFillViewport(true);
@@ -124,7 +133,7 @@ public final class RootTerminalActivity extends Activity {
         TextView privacy = new TextView(this);
         privacy.setText("退出终端不会恢复系统权限。请勿分享敏感输出。");
         privacy.setTextColor(colors.muted);
-        privacy.setTextSize(11);
+        privacy.setTextSize(13);
         privacy.setPadding(dp(2), dp(8), dp(2), 0);
         root.addView(privacy, new LinearLayout.LayoutParams(-1,-2));
         root.addOnLayoutChangeListener((v,left,top,right,bottom,ol,ot,oldRight,ob) -> {
