@@ -51,7 +51,6 @@ jobs:
           cp research/lkm-p780/p780hello.c research/lkm-p780/Makefile research/lkm-p780/Module.symvers lkm-out/
           make -C linux M="$PWD/lkm-out" ARCH=arm64 CC=clang LD=ld.lld AR=llvm-ar NM=llvm-nm \
             OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip LLVM_IAS=1 \
-            KCFLAGS="-mstack-protector-guard=sysreg -mstack-protector-guard-reg=sp_el0 -mstack-protector-guard-offset=1624" \
             modules > research/lkm-p780/build.log 2>&1 || true
           echo "=== tail build.log ==="; tail -n 100 research/lkm-p780/build.log || true
           find lkm-out -maxdepth 1 -type f -printf '%f %s bytes\n' || true
