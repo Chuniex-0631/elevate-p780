@@ -4,8 +4,8 @@
 
 | 时间范围 | 内容 |
 |---|---|
-| 1.2.1 界面评审 | [变更与验收](UI-1.2.1.md) · [设置交互原型](settings-1.2.1.html) |
-| 1.2.0 已发布 | [设置和本地诊断预览](PLAN-1.2.0.md) · [回归记录](REGRESSION-1.2.0.md) · [实机验收](VERIFY-1.2.0.md) · [发布说明](../releases/root-studio-v1.2.0.md) |
+| 1.2.1 已发布 | [变更与实机验收](UI-1.2.1.md) · [发布说明](../releases/root-studio-v1.2.1.md) · [设置交互原型](settings-1.2.1.html) |
+| 1.2.0 历史发布 | [设置和本地诊断预览](PLAN-1.2.0.md) · [回归记录](REGRESSION-1.2.0.md) · [实机验收](VERIFY-1.2.0.md) · [发布说明](../releases/root-studio-v1.2.0.md) |
 | 1.1.2 前序维护 | [文本显示与验证记录](MAINTENANCE-1.1.2.md) |
 | 1.1.1 已包含于 1.2.0 | [安全维护记录](MAINTENANCE-1.1.1.md) |
 | 1.1.0（历史） | [发布说明](../releases/root-studio-v1.1.0.md) · [审计报告](AUDIT-1.1.0-20261220.md) |

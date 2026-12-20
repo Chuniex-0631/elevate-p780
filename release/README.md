@@ -2,9 +2,11 @@
 
 ## P780 Root Studio
 
-当前发布标签为 `root-studio-v1.2.0`，详见[版本说明](../docs/releases/root-studio-v1.2.0.md)。安装包为 `root-studio/P780-RootStudio-1.2.0.apk`（2,368,249 字节，SHA-256 `9c9c5924ca0895b7843ff76dc0cc19281cfb552e709162484e16c85598a9b313`）。1.1.1、1.1.2 的维护改动均包含在 1.2.0，不单独发布安装包。
+当前发布标签为 `root-studio-v1.2.1`，详见[版本说明](../docs/releases/root-studio-v1.2.1.md)。安装包为 `root-studio/P780-RootStudio-1.2.1.apk`（2,368,249 字节，SHA-256 `b8127602dc6c80c9daf8a294b48dfc066471156317c3869fb4630d4fb8a27fdf`）。
 
 ### 历史版本
+
+产品标签 `root-studio-v1.2.0`，归档文件 `root-studio/P780-RootStudio-1.2.0.apk`。对应[发布说明](../docs/releases/root-studio-v1.2.0.md)。
 
 产品标签 `root-studio-v1.1.0`，归档文件 `root-studio/P780-RootStudio-1.1.0.apk`。对应[发布说明](../docs/releases/root-studio-v1.1.0.md)。该文件未包含后续显示与隐私设置。
 

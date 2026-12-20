@@ -23,7 +23,7 @@
 | [root-studio/README.md](../root-studio/README.md) | P780 Root Studio |
 | [root-studio/docs/THIRD_PARTY_NOTICES.md](../root-studio/docs/THIRD_PARTY_NOTICES.md) | Third-party notices |
 
-## 维护与发布（10）
+## 维护与发布（11）
 
 | 文档 | 标题 |
 |---|---|
@@ -36,6 +36,7 @@
 | [docs/releases/root-studio-v1.0.0.md](../docs/releases/root-studio-v1.0.0.md) | P780 Root Studio v1.0.0 |
 | [docs/releases/root-studio-v1.1.0.md](../docs/releases/root-studio-v1.1.0.md) | Root Studio 1.1.0 — In-App Root Terminal |
 | [docs/releases/root-studio-v1.2.0.md](../docs/releases/root-studio-v1.2.0.md) | P780 Root Studio v1.2.0 · 显示与隐私 |
+| [docs/releases/root-studio-v1.2.1.md](../docs/releases/root-studio-v1.2.1.md) | P780 Root Studio v1.2.1 · 界面评审 |
 | [release/README.md](../release/README.md) | 已保存的应用产物 |
 
 ## 根目录（4）

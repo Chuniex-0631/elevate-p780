@@ -1,6 +1,6 @@
 # P780 Root Studio 1.2.1 · 界面评审稿
 
-基线为 [1.2.0 发布提交](https://github.com/Chuniex-0631/elevate-p780/commit/fd205fa124fa2e50a98fbdf226dfafd6fa90acf9)。本分支交付通用界面、隐私提示、交互原型和检查记录。未修改原生代码、安装包和版本参数，未创建发布标签。
+基线为 [1.2.0 发布提交](https://github.com/Chuniex-0631/elevate-p780/commit/fd205fa124fa2e50a98fbdf226dfafd6fa90acf9)。本页原为分支评审稿；后续已完成 Android 构建、同签名升级与 P780 实机验收，并作为正式 **1.2.1** 发布。见 [1.2.1 发布说明](../releases/root-studio-v1.2.1.md)。历史原型仅用于交互评审，不代表实际 Android 渲染。
 
 ## 评审依据
 

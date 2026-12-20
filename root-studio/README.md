@@ -1,6 +1,6 @@
 # P780 Root Studio
 
-当前正式版本为 **1.2.0 显示与隐私**，详见 [1.2.0 发布说明](../docs/releases/root-studio-v1.2.0.md) 与 [实机验收](../docs/root-studio/VERIFY-1.2.0.md)。
+当前正式版本为 **1.2.1 界面评审**，详见 [1.2.1 发布说明](../docs/releases/root-studio-v1.2.1.md) 与 [界面评审与实机验收](../docs/root-studio/UI-1.2.1.md)。
 
 ![P780 Root Studio](docs/rootstudio-banner.png)
 
@@ -22,7 +22,15 @@ Root Studio 聚焦于「取得临时 Root，然后在 App 内安全地使用它�
 
 已移除：RootGrantsActivity、第三方 RootBroker 导出绑定、SuCompatServer、临时 `/system/xbin/su` 部署及 su/KernelSU 产品路线。旧实验源码只存在于 Git 历史。
 
-## 显示与隐私（1.2.0）
+## 界面评审（1.2.1）
+
+- 首页只保留一个设置入口；系统开发者选项与 App 设置分开。
+- 移除重复终端按钮/额外验证入口；运行记录默认折叠并可恢复展开状态。
+- 设置页固定顶栏，无修改禁用保存；返回/系统返回共用未保存确认。
+- 恢复默认只改草稿，顶部保存后生效；恢复默认与清屏/请求退出均需确认。
+- Android 11 P780 真机覆盖升级、真实通知栏配对、临时 Root 与终端 uid0 已验证；详见发布说明。
+
+## 显示与隐私（1.2.0 起）
 
 ![Root Studio 1.2.0 显示设置](docs/screenshot-1.2.0-settings.png)
 
