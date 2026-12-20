@@ -3,6 +3,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import xml.etree.ElementTree as ET
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -51,3 +52,29 @@ class DisplayTests(unittest.TestCase):
         source = (JAVA/'WirelessFlow.java').read_text(encoding='utf8')
         cleanup = source.split('static void resetIfStale')[1].split('static void saveAndPair')[0]
         self.assertRegex(cleanup, r'getSharedPreferences\("p780_wireless", Context.MODE_PRIVATE\)\s*\.edit\(\)\.remove\("root_token"\)')
+
+    def test_theme_contrast_and_system_mode(self):
+        self.run_java('StudioPaletteTest', 'DisplayPreferences.java', 'StudioPalette.java')
+
+    def test_private_settings_entry(self):
+        manifest = ET.parse(ROOT/'root-studio/AndroidManifest.xml')
+        ns = '{http://schemas.android.com/apk/res/android}'
+        entries = [a for a in manifest.findall('application/activity')
+                   if a.get(ns+'name') == '.StudioSettingsActivity']
+        self.assertEqual(len(entries), 1)
+        self.assertEqual(entries[0].get(ns+'exported'), 'false')
+        home = (JAVA/'MainActivity.java').read_text(encoding='utf8')
+        self.assertIn('StudioSettingsActivity.class', home)
+        display = (JAVA/'StudioDisplay.java').read_text(encoding='utf8')
+        self.assertIn('getSharedPreferences("studio_display", Context.MODE_PRIVATE)', display)
+        self.assertIn('if (!editable(c)) return false;', display)
+
+    def test_local_diagnostics_have_no_export_path(self):
+        for name in ('StudioSettingsActivity.java', 'StudioDisplay.java', 'DiagnosticSummary.java'):
+            source = (JAVA/name).read_text(encoding='utf8')
+            for forbidden in ('root_token', 'p780_wireless', 'p780_auto', 'ClipboardManager',
+                              'java.net.', 'java.io.', 'android.util.Log', 'ACTION_SEND', 'getSystemService('):
+                self.assertNotIn(forbidden, source, name)
+        screen = (JAVA/'StudioSettingsActivity.java').read_text(encoding='utf8')
+        self.assertEqual(screen.count('StudioDisplay.save('), 1)
+        self.assertIn('DiagnosticSummary.preview(code, Build.VERSION.SDK_INT, saved)', screen)

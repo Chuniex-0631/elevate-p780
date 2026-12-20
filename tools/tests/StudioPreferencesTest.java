@@ -29,8 +29,25 @@ public final class StudioPreferencesTest {
         input.put("followOutput", 7);
         check(DisplayPreferences.read(input).values().equals(defaults.values()));
         input.put("theme", "LIGHT");
+        check(DisplayPreferences.supported(input));
         input.put("schema", 2);
+        check(!DisplayPreferences.supported(input));
         check(DisplayPreferences.read(input).values().equals(defaults.values()));
+        for (String bad : new String[]{"2","1","",null}) {
+            input.put("schema", bad);
+            check(!DisplayPreferences.supported(input));
+            check(DisplayPreferences.read(input).values().equals(defaults.values()));
+        }
+        for (DisplayPreferences.Theme mode : DisplayPreferences.Theme.values()) {
+            for (int size = 12; size <= 24; size++) {
+                for (boolean follow : new boolean[]{true,false}) {
+                    DisplayPreferences draft = DisplayPreferences.of(mode, size, follow);
+                    DisplayPreferences reloaded = DisplayPreferences.read(draft.values());
+                    check(reloaded.theme == mode && reloaded.textSp == size && reloaded.followOutput == follow);
+                    check(!reloaded.shouldFollow(false) && reloaded.shouldFollow(true) == follow);
+                }
+            }
+        }
         check(!DiagnosticSummary.preview(-1, 200, defaults).contains("200"));
     }
 }

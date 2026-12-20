@@ -11,13 +11,13 @@
 | [docs/root-studio/MAINTENANCE-1.1.1.md](../docs/root-studio/MAINTENANCE-1.1.1.md) | P780 Root Studio 1.1.1 安全维护记录（未发布） |
 | [docs/root-studio/MAINTENANCE-1.1.2.md](../docs/root-studio/MAINTENANCE-1.1.2.md) | P780 Root Studio 1.1.2 开发记录 |
 | [docs/root-studio/MAINTENANCE-20261220.md](../docs/root-studio/MAINTENANCE-20261220.md) | P780 维护报告 · 2026-12-20 |
-| [docs/root-studio/PLAN-1.2.0.md](../docs/root-studio/PLAN-1.2.0.md) | P780 Root Studio 1.2.0 开发准备 |
+| [docs/root-studio/PLAN-1.2.0.md](../docs/root-studio/PLAN-1.2.0.md) | P780 Root Studio 1.2.0 · 显示与隐私 |
 | [docs/root-studio/README.md](../docs/root-studio/README.md) | P780 Root Studio 产品文档 |
 | [docs/root-studio/TRANSITION-20261220.md](../docs/root-studio/TRANSITION-20261220.md) | P780 Root Studio 维护交接 · 2026-12-20 |
 | [docs/root-studio/VERIFICATION.md](../docs/root-studio/VERIFICATION.md) | Root Studio 实机验收摘要 |
 | [docs/root-studio/WIRELESS_ARCHITECTURE.md](../docs/root-studio/WIRELESS_ARCHITECTURE.md) | P780 独立版（移除外部 Shizuku）技术审查 |
 | [root-studio/CHANGELOG.md](../root-studio/CHANGELOG.md) | Changelog |
-| [root-studio/README.md](../root-studio/README.md) | P780 Root Studio 1.1.0 |
+| [root-studio/README.md](../root-studio/README.md) | P780 Root Studio |
 | [root-studio/docs/THIRD_PARTY_NOTICES.md](../root-studio/docs/THIRD_PARTY_NOTICES.md) | Third-party notices |
 
 ## 维护与发布（9）

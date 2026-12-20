@@ -1,4 +1,6 @@
-# P780 Root Studio 1.1.0
+# P780 Root Studio
+
+当前分支包含 [1.2.0 显示与隐私设置](../docs/root-studio/PLAN-1.2.0.md)的未发布源码。以下 1.1.0 说明保留为发布基线。
 
 ![P780 Root Studio](docs/rootstudio-banner.png)
 

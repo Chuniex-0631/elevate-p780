@@ -3,7 +3,6 @@ package com.p780.wirelessprobe;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
-import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.LocalSocket;
@@ -29,9 +28,8 @@ import java.util.concurrent.Executors;
 
 /** In-app interactive root terminal. Uses the authenticated rootd SHELL directly. */
 public final class RootTerminalActivity extends Activity {
-    private static final int BG=Color.rgb(6,12,18), PANEL=Color.rgb(13,24,34),
-            LINE=Color.rgb(32,51,65), TEXT=Color.rgb(210,236,246), GREEN=Color.rgb(74,222,128),
-            CYAN=Color.rgb(76,201,240), MUTED=Color.rgb(129,153,170), GOLD=Color.rgb(255,203,88);
+    private StudioPalette colors;
+    private DisplayPreferences display;
     private final Handler main=new Handler(Looper.getMainLooper());
     private final ExecutorService io=Executors.newSingleThreadExecutor();
     private volatile DisplayTranscript transcript = new DisplayTranscript();
@@ -55,23 +53,24 @@ public final class RootTerminalActivity extends Activity {
     @Override protected void onCreate(Bundle b){
         super.onCreate(b);
         getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
-        getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);
-        LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(BG);
+        display = StudioDisplay.read(this);
+        colors = StudioDisplay.apply(this, display);
+        LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(colors.background);
         root.setPadding(dp(14),dp(14),dp(14),dp(12));
 
         LinearLayout head=new LinearLayout(this);head.setOrientation(LinearLayout.HORIZONTAL);head.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title=new TextView(this);title.setText("ROOT TERMINAL");title.setTextColor(CYAN);title.setTextSize(18);title.setTypeface(Typeface.MONOSPACE,Typeface.BOLD);title.setLetterSpacing(.12f);
+        TextView title=new TextView(this);title.setText("ROOT TERMINAL");title.setTextColor(colors.accent);title.setTextSize(18);title.setTypeface(Typeface.MONOSPACE,Typeface.BOLD);title.setLetterSpacing(.12f);
         head.addView(title,new LinearLayout.LayoutParams(0,-2,1));
-        Button close=btn("关闭",LINE,TEXT);head.addView(close,new LinearLayout.LayoutParams(-2,-2));
+        Button close=btn("关闭",colors.button,colors.text);head.addView(close,new LinearLayout.LayoutParams(-2,-2));
         root.addView(head);
-        status=new TextView(this);status.setText("● 正在连接 root shell…");status.setTextColor(GOLD);status.setTextSize(12);status.setTypeface(Typeface.MONOSPACE);
+        status=new TextView(this);status.setText("● 正在连接 root shell…");status.setTextColor(colors.warning);status.setTextSize(12);status.setTypeface(Typeface.MONOSPACE);
         LinearLayout.LayoutParams slp=new LinearLayout.LayoutParams(-1,-2);slp.topMargin=dp(3);slp.bottomMargin=dp(8);root.addView(status,slp);
 
         HorizontalScrollView chips=new HorizontalScrollView(this);chips.setHorizontalScrollBarEnabled(false);
         LinearLayout chipRow=new LinearLayout(this);chipRow.setOrientation(LinearLayout.HORIZONTAL);chips.addView(chipRow);
         String[][] quick={{"身份","id"},{"权限","getenforce"},{"内核","uname -a"},{"启动 ID","cat /proc/sys/kernel/random/boot_id"},{"进程","ps -A | head -n 12"},{"存储","df -h /data"},{"临时目录","ls -la /data/local/tmp"}};
         for(String[] q:quick){
-            Button qb=btn(q[0],Color.rgb(22,45,58),CYAN);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,-2);lp.rightMargin=dp(7);chipRow.addView(qb,lp);
+            Button qb=btn(q[0],colors.button,colors.accent);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,-2);lp.rightMargin=dp(7);chipRow.addView(qb,lp);
             qb.setOnClickListener(v->submit(q[1],true));
         }
         root.addView(chips,new LinearLayout.LayoutParams(-1,-2));
@@ -84,7 +83,7 @@ public final class RootTerminalActivity extends Activity {
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(-1, -2);
         tlp.topMargin = dp(7);
         root.addView(toolStrip, tlp);
-        Button clear=btn("清屏",LINE,TEXT),copy=btn("复制输出",LINE,TEXT),reconnect=btn("重连",LINE,TEXT),close2=btn("退出终端",Color.rgb(54,31,36),Color.rgb(255,170,180));
+        Button clear=btn("清屏",colors.button,colors.text),copy=btn("复制输出",colors.button,colors.text),reconnect=btn("重连",colors.button,colors.text),close2=btn("退出终端",colors.button,colors.error);
         for(Button x:new Button[]{clear,copy,reconnect,close2}){LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,-2,1f);lp.rightMargin=dp(5);tools.addView(x,lp);}
         clear.setOnClickListener(v -> resetDisplay());
         copy.setOnClickListener(v -> {
@@ -103,23 +102,28 @@ public final class RootTerminalActivity extends Activity {
         close2.setOnClickListener(v->{send("exit");});
         close.setOnClickListener(v->finish());
 
-        scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setBackground(bg(PANEL,14));scroll.setPadding(dp(2),dp(2),dp(2),dp(2));
-        output=new TextView(this);output.setText(header());output.setTextColor(TEXT);output.setTextSize(13);output.setTypeface(Typeface.MONOSPACE);output.setTextIsSelectable(false);
+        scroll=new ScrollView(this);scroll.setFillViewport(true);
+        scroll.setOnTouchListener((v, event) -> {
+            scroll.removeCallbacks(followBottom);
+            return false;
+        });
+        scroll.setBackground(bg(colors.surface,14));scroll.setPadding(dp(2),dp(2),dp(2),dp(2));
+        output=new TextView(this);output.setText(header());output.setTextColor(colors.text);output.setTextSize(display.textSp);output.setTypeface(Typeface.MONOSPACE);output.setTextIsSelectable(false);
         output.setPadding(dp(12),dp(12),dp(12),dp(12));output.setLineSpacing(0,1.12f);scroll.addView(output,new ScrollView.LayoutParams(-1,-2));
         LinearLayout.LayoutParams olp=new LinearLayout.LayoutParams(-1,0,1f);olp.topMargin=dp(8);root.addView(scroll,olp);
 
         LinearLayout entry=new LinearLayout(this);entry.setOrientation(LinearLayout.HORIZONTAL);entry.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams elp=new LinearLayout.LayoutParams(-1,dp(56));elp.topMargin=dp(8);root.addView(entry,elp);
-        TextView prompt=new TextView(this);prompt.setText("root@p780 #");prompt.setTextColor(GREEN);prompt.setTextSize(12);prompt.setTypeface(Typeface.MONOSPACE);prompt.setPadding(dp(4),0,dp(6),0);entry.addView(prompt);
-        input=new EditText(this);input.setHint("输入 root 命令…");input.setHintTextColor(MUTED);input.setTextColor(TEXT);input.setTextSize(14);input.setSingleLine(true);input.setTypeface(Typeface.MONOSPACE);
-        input.setBackground(bg(Color.rgb(9,20,29),10));input.setPadding(dp(12),0,dp(12),0);input.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);input.setImeOptions(EditorInfo.IME_ACTION_SEND | EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
+        TextView prompt=new TextView(this);prompt.setText("root@p780 #");prompt.setTextColor(colors.success);prompt.setTextSize(12);prompt.setTypeface(Typeface.MONOSPACE);prompt.setPadding(dp(4),0,dp(6),0);entry.addView(prompt);
+        input=new EditText(this);input.setHint("输入 root 命令…");input.setHintTextColor(colors.muted);input.setTextColor(colors.text);input.setTextSize(14);input.setSingleLine(true);input.setTypeface(Typeface.MONOSPACE);
+        input.setBackground(bg(colors.inset,10));input.setPadding(dp(12),0,dp(12),0);input.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);input.setImeOptions(EditorInfo.IME_ACTION_SEND | EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
         input.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
         entry.addView(input,new LinearLayout.LayoutParams(0,-1,1f));
-        Button run=btn("运行",GREEN,Color.rgb(4,30,18));LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(dp(72),-1);rp.leftMargin=dp(7);entry.addView(run,rp);
+        Button run=btn("运行",colors.success,colors.onAccent);LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(dp(72),-1);rp.leftMargin=dp(7);entry.addView(run,rp);
         run.setOnClickListener(v->submit(input.getText().toString(),true));input.setOnEditorActionListener((v,a,event)->{if(a==EditorInfo.IME_ACTION_SEND||a==EditorInfo.IME_ACTION_DONE){submit(input.getText().toString(),true);return true;}return false;});
         TextView privacy = new TextView(this);
         privacy.setText("退出终端不会恢复系统权限。请勿分享敏感输出。");
-        privacy.setTextColor(MUTED);
+        privacy.setTextColor(colors.muted);
         privacy.setTextSize(11);
         privacy.setPadding(dp(2), dp(8), dp(2), 0);
         root.addView(privacy, new LinearLayout.LayoutParams(-1,-2));
@@ -136,7 +140,7 @@ public final class RootTerminalActivity extends Activity {
 
     private String header(){return "P780 Root Studio · ROOT TERMINAL\n────────────────────────────\n临时 Root · 仅本次开机有效\n输入命令后按回车或“运行”。\n\n";}
     private final Runnable followBottom = () -> {
-        if (!destroyed) scroll.fullScroll(View.FOCUS_DOWN);
+        if (!destroyed) scroll.scrollTo(0, output.getBottom());
     };
 
     private void resetDisplay() {
@@ -154,7 +158,7 @@ public final class RootTerminalActivity extends Activity {
             if (destroyed || page != transcript) return;
             String snapshot = page.takeSnapshot();
             if (snapshot == null) return;
-            boolean follow = !scroll.canScrollVertically(1);
+            boolean follow = display.shouldFollow(!scroll.canScrollVertically(1));
             output.setText(snapshot);
             scroll.removeCallbacks(followBottom);
             if (follow) scroll.post(followBottom);
@@ -180,7 +184,7 @@ public final class RootTerminalActivity extends Activity {
         resetDisplay();
         final DisplayTranscript initial = transcript;
         final String token=getSharedPreferences("p780_wireless",MODE_PRIVATE).getString("root_token","");
-        setStatus(id, "● 正在连接 root shell…",GOLD);
+        setStatus(id, "● 正在连接 root shell…",colors.warning);
         io.execute(()->{
             try{
                 RootSession.Status st=RootSession.status(token);if(!st.isFullRoot())throw new Exception("临时 Root 未激活或已随重启失效");
@@ -188,7 +192,7 @@ public final class RootTerminalActivity extends Activity {
                 synchronized(this){shell=s;shellOut=out;open=true;}
                 append(initial, "已连接 · PID " + st.pid + "\n\n");
                 main.post(() -> { if (!destroyed && initial == transcript) input.requestFocus(); });
-                setStatus(id, "● 已连接 · uid=0(root) · "+st.context+" · PID "+st.pid,GREEN);
+                setStatus(id, "● 已连接 · uid=0(root) · "+st.context+" · PID "+st.pid,colors.success);
                 new Thread(()->{
                     try{
                         DisplayTranscript.readText(in, part -> {
@@ -198,12 +202,12 @@ public final class RootTerminalActivity extends Activity {
                         DisplayTranscript page = transcript;
                         if (!destroyed && id == displayId && open) {
                             open = false;
-                            setStatus(id, "● 终端已结束", MUTED);
+                            setStatus(id, "● 终端已结束", colors.muted);
                             append(page, "\n[终端已结束]\n");
                         }
-                    }catch(Throwable e){if (id != displayId || destroyed) return; open=false;setStatus(id, "● root shell 读取结束 · "+e.getMessage(),MUTED);}
+                    }catch(Throwable e){if (id != displayId || destroyed) return; open=false;setStatus(id, "● root shell 读取结束 · "+e.getMessage(),colors.muted);}
                 },"P780TerminalReader").start();
-            }catch(Throwable e){if (id != displayId || destroyed) return; open=false;setStatus(id, "● 无法连接 root 终端 · "+e.getMessage(),Color.rgb(248,113,113));}
+            }catch(Throwable e){if (id != displayId || destroyed) return; open=false;setStatus(id, "● 无法连接 root 终端 · "+e.getMessage(),colors.error);}
         });
     }
 

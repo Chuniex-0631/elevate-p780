@@ -21,11 +21,22 @@ final class DisplayPreferences {
         return new DisplayPreferences(Theme.SYSTEM, 13, true);
     }
 
+    static boolean supported(Map<String, ?> values) {
+        return values == null || !values.containsKey("schema") || Integer.valueOf(1).equals(values.get("schema"));
+    }
+
+    static DisplayPreferences of(Theme theme, int size, boolean follow) {
+        return new DisplayPreferences(theme == null ? Theme.SYSTEM : theme,
+                Math.max(12, Math.min(24, size)), follow);
+    }
+
+    boolean shouldFollow(boolean atBottom) {
+        return followOutput && atBottom;
+    }
+
     static DisplayPreferences read(Map<String, ?> values) {
         DisplayPreferences fallback = defaults();
-        if (values == null) return fallback;
-        Object schema = values.get("schema");
-        if (schema != null && !Integer.valueOf(1).equals(schema)) return fallback;
+        if (values == null || !supported(values)) return fallback;
         Theme theme = fallback.theme;
         for (Theme option : Theme.values()) {
             if (option.name().equals(values.get("theme"))) theme = option;
@@ -33,7 +44,7 @@ final class DisplayPreferences {
         Object size = values.get("textSp");
         int sp = size instanceof Integer ? (Integer) size : fallback.textSp;
         Object follow = values.get("followOutput");
-        return new DisplayPreferences(theme, Math.max(12, Math.min(24, sp)),
+        return of(theme, sp,
                 follow instanceof Boolean ? (Boolean) follow : fallback.followOutput);
     }
 

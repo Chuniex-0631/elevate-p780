@@ -11,6 +11,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".StudioSettingsActivity" android:label="显示与隐私" android:exported="false" />
         <activity android:name=".RootTerminalActivity" android:exported="false" android:label="Root Terminal" android:windowSoftInputMode="adjustResize" />
         <service android:name=".RootBrokerService" android:exported="false" />
     </application>
