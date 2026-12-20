@@ -1,5 +1,10 @@
 # Changelog
 
+## 未发布
+
+- 授权改用新的记录空间，升级后须重新审批。限制内部组件访问，停止保存配对码，修复服务引用清理。
+- 设备验证与超时处理仍有待办，见[维护报告](../docs/root-studio/MAINTENANCE-20261220.md)。
+
 ## 1.0.0 — 2026-12-20
 
 - First independent Root Studio release for P780; removes Shizuku runtime dependency.

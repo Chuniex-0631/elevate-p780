@@ -1,5 +1,9 @@
 # P780 Root Studio
 
+[维护状态](../docs/STATUS.md) · [验收清单](../docs/NEXT_STEPS.md) · [产品日志](CHANGELOG.md)
+
+以下说明对应 1.0.0。维护分支中的授权与组件访问变化见[维护报告](../docs/root-studio/MAINTENANCE-20261220.md)。
+
 ![P780 Root Studio](docs/rootstudio-banner.png)
 
 **Rakuten Hand 5G / TINNO P780 的独立临时 Root 工作台。**

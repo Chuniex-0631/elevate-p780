@@ -1,5 +1,7 @@
 # Elevate · P780 设备工具
 
+> 历史版本记录。当前维护入口见 [P780 Root Studio](../../docs/STATUS.md)。
+
 Elevate 面向 Rakuten Hand 5G（TINNO P780）。当前源码基于 v2.1 的四标签界面，2026-12-07 完成应用管理、交互和入口维护。仓库随附的历史 APK 为 1.0。实机研究记录见[研究状态](../../docs/STATUS.md)，历史产物见[产物说明](../../release/README.md)。
 
 ## 四个页面

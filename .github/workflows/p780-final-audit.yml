@@ -6,21 +6,9 @@ on:
     branches: [main]
     paths:
       - .github/workflows/p780-final-audit.yml
-      - README.md
-      - docs/**
       - archive/**
-      - evidence/device/**
-      - evidence/ghostlock/**
-      - evidence/restricted/**
-      - evidence/apk/**
-      - evidence/tee/**
-      - evidence/framework/**
-      - evidence/journey/**
-      - evidence/analysis/**
-      - evidence/static/**
-      - CHANGELOG.md
-      - tools/**
-      - evidence/README.md
+      - evidence/**
+      - docs/EVIDENCE_MANIFEST.md
 
 concurrency:
   group: p780-final-archive-audit

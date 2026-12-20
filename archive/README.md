@@ -1,5 +1,18 @@
 # 旧研究成果归档
 
+**归档日期 2026-12-20。** [返回 P780 Root Studio](../docs/STATUS.md)。历史结论以各自记录日期为准，旧计划不再作为开发任务。
+
+| 专题 | 保留位置 |
+|---|---|
+| 研究阶段交接 | [状态快照](../docs/archive/STATUS-20261220.md) · [旧计划](../docs/archive/NEXT_STEPS-20261220.md) · [时间线](../docs/HISTORY.md) |
+| 旧仓库规范 | [导航](../docs/archive/README-20261220.md) · [目录职责](../docs/archive/ARCHITECTURE-20261220.md) · [旧发布流程](../docs/archive/RELEASING-20261220.md) |
+| 设备研究 | [专题报告](../docs/research/) · [ROM 清单](../docs/rom/README.md) · [源码联络记录](../docs/official-source-request-log.md) |
+| 历史实验 | [早期报告](reports/) · [内核模块研究记录](../docs/root-studio/LKM_RESEARCH.md) · [旧版审计](../docs/REPOSITORY_AUDIT.md) |
+| 应用历史 | [Elevate](../app/README.md) · [旧版产物](../release/README.md) · [仓库 v1.1.0](../docs/releases/v1.1.0.md) |
+| 资料检索 | [全部文档](../docs/index.md) · [证据摘要](../docs/EVIDENCE_MANIFEST.md) · [隐私约定](../SECURITY.md) |
+
+## 早期归档说明
+
 `reports/` 保存完整 Markdown 技术报告，包括 QAS/ PFМ /Mink /TZ、GhostLock 源码核对。
 
 `device/` 保存从真机收集的内核版本、分区映射及去掉序列号的 EDL 摘要。

@@ -1,5 +1,7 @@
 # 2026-10-18 全库总结与整理验收
 
+> 研究阶段归档。当前状态见 [P780 Root Studio](STATUS.md)。
+
 基准提交：`cc92c49c397dd01e9aecc002a7ca60b63aea500a`。完整递归树未截断，整理前289个文件；[逐项树清单](../evidence/analysis/repository-inventory-20261018.json)记录路径、大小、模式和Git blob SHA。当前研究仍Locked/未Root，DSU停止。
 
 ## 审查范围

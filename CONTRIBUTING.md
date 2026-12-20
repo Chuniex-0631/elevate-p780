@@ -1,13 +1,17 @@
 # 贡献与维护
 
+## 首先确认维护范围
+
+默认维护 [P780 Root Studio](docs/root-studio/README.md)。从[当前状态](docs/STATUS.md)确认已发布与待验证变更，在[产品日志](root-studio/CHANGELOG.md)记录用户可见变化。涉及授权、隐私或兼容性的变更应附回归结果与未验证范围。
+
 ## 环境
 
 仓库维护使用 Python 3.11+ 和 Git，支持 Windows、Linux。维护脚本仅处理本地文件，不连接设备。研究工具、Android 应用与历史构建工作流各有额外依赖，不由维护检查自动执行。
 
 ## 日常流程
 
-1. 原始证据放入 `evidence/`，保留字节与来源；需要脱敏时另存副本。
-2. 在 `docs/research/` 编写报告。结论变化时，依据证据更新 STATUS 和 NEXT_STEPS；重排前保留历史快照。
+1. 产品验收记录放入 `docs/root-studio/`，更新 STATUS 和 NEXT_STEPS，保留旧验收记录。
+2. 历史研究保持原路径，设备原件不得随普通维护提交。只提交经审阅和脱敏的必要材料。
 3. 用 `git add` 将新增文件纳入跟踪。生成器仅索引 Git 跟踪的文件，不收录本地临时产物。
 4. 执行以下命令，并将生成的文档一并纳入提交：
 
@@ -42,4 +46,4 @@ python -m unittest discover -s tools/boot-chain-audit -p "test_*.py" -v
 
 新增工具放到明确的主题目录，登记 `tools/catalog.json`，并提供 README；不要继续新增散落的工具根目录脚本。内核配置工具使用 `tools/kernel-config/`，Journey 使用 `tools/journey/`。原路径兼容入口留作历史调用。
 
-修改目录后更新迁移表并运行同一套维护测试，其中结构测试验证全部工具目录、迁移代码身份和旧入口兼容性。版本号以 VERSION 为准；发布步骤、源码包和 APK 版本区分见 [发布流程](docs/RELEASING.md)。
+修改目录后更新迁移表并运行同一套维护测试，其中结构测试验证全部工具目录、迁移代码身份和旧入口兼容性。VERSION 仅用于旧仓库版本。产品与仓库标签约定见 [发布流程](docs/RELEASING.md)。
