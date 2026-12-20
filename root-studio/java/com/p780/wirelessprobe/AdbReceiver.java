@@ -34,17 +34,10 @@ public final class AdbReceiver extends BroadcastReceiver {
                         Thread.sleep(400);
                     }
                     if (st != null && st.isFullRoot()) {
-                        try {
-                            RootSession.ExecResult sr = RootSession.exec(token,
-                                    "/data/local/tmp/p780-temproot/p780_su_mount /data/local/tmp/p780-temproot/p780_su", 15000);
-                            Log.i("P780SuCompat", "SU_MOUNT exit=" + sr.exitCode + " out=" + sr.output);
-                        } catch (Throwable suError) {
-                            Log.e("P780SuCompat", "SU_MOUNT_FAILED " + suError, suError);
-                        }
                         String d = "rootd PID " + st.pid + " · Seccomp " + st.seccomp + " · SELinux permissive · 仅本次开机有效";
                         WirelessFlow.setState(context, WirelessFlow.S_ROOT_ACTIVE, d);
                         WirelessFlow.cancelFlowNotifications(context);
-                        RootBrokerService.updateSessionNotification(context, "临时 Root 已激活 · 点击管理授权", d);
+                        RootBrokerService.updateSessionNotification(context, "临时 Root 已激活 · 点击打开 Root 终端", d);
                     } else {
                         WirelessFlow.setState(context, WirelessFlow.S_ERROR, "rootd 未在超时时间内就绪，请重启后重试");
                         WirelessFlow.showFinal(context, WirelessFlow.NOTIFY_CONNECT, "Root 启动失败 · 点击查看", "rootd 未在超时时间内响应，请重启后重试");

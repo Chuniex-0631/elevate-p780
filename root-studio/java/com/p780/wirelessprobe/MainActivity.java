@@ -24,7 +24,7 @@ import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** Single-page Root Studio flow: prepare -> pair -> launch root -> manage grants. */
+/** Single-page Root Studio flow: prepare -> pair -> launch root -> root terminal. */
 public final class MainActivity extends Activity {
     private static final int BG=Color.rgb(9,14,20), CARD=Color.rgb(20,29,39), CARD2=Color.rgb(14,22,31);
     private static final int TEXT=Color.rgb(234,241,247), MUTED=Color.rgb(139,158,176), ACCENT=Color.rgb(76,201,240);
@@ -32,8 +32,8 @@ public final class MainActivity extends Activity {
     private final Handler main=new Handler(Looper.getMainLooper());
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     private boolean running=false, verified=false;
-    private TextView headline,detail,logView,pairStep,rootStep,grantStep,statusBadge;
-    private Button primary,openSettings,openGrants,testRoot;
+    private TextView headline,detail,logView,pairStep,rootStep,terminalStep,statusBadge;
+    private Button primary,openSettings,openTerminal,testRoot;
     private final StringBuilder logs=new StringBuilder();
     private String lastKey="";
 
@@ -56,7 +56,7 @@ public final class MainActivity extends Activity {
 
         TextView eye=text("P780  /  TEMPORARY ROOT",11,ACCENT,true);eye.setLetterSpacing(.12f);root.addView(eye,new LinearLayout.LayoutParams(-1,-2));
         TextView title=text("P780 Root Studio",29,TEXT,true);LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(-1,-2);tp.topMargin=dp(6);root.addView(title,tp);
-        TextView sub=text("独立无线调试会话 · 临时 Root · App 内授权管理",13,MUTED,false);LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,-2);sp.topMargin=dp(5);root.addView(sub,sp);
+        TextView sub=text("独立无线调试会话 · 临时 Root · 内置 Root 终端",13,MUTED,false);LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,-2);sp.topMargin=dp(5);root.addView(sub,sp);
 
         LinearLayout status=card();LinearLayout.LayoutParams stp=new LinearLayout.LayoutParams(-1,-2);stp.topMargin=dp(16);root.addView(status,stp);
         statusBadge=text("准备就绪",12,ACCENT,true);status.addView(statusBadge,new LinearLayout.LayoutParams(-1,-2));
@@ -67,18 +67,18 @@ public final class MainActivity extends Activity {
         primary.setOnClickListener(v->onPrimary());
 
         LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,-2);rp.topMargin=dp(9);root.addView(row,rp);
-        openSettings=button("无线调试设置",Color.rgb(37,51,65),TEXT);openGrants=button("Root 授权管理",Color.rgb(37,51,65),TEXT);
-        LinearLayout.LayoutParams a=new LinearLayout.LayoutParams(0,-2,1f);a.rightMargin=dp(8);row.addView(openSettings,a);row.addView(openGrants,new LinearLayout.LayoutParams(0,-2,1f));
+        openSettings=button("无线调试设置",Color.rgb(37,51,65),TEXT);openTerminal=button("Root 终端",Color.rgb(37,51,65),TEXT);
+        LinearLayout.LayoutParams a=new LinearLayout.LayoutParams(0,-2,1f);a.rightMargin=dp(8);row.addView(openSettings,a);row.addView(openTerminal,new LinearLayout.LayoutParams(0,-2,1f));
         openSettings.setOnClickListener(v->{try{startActivity(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS));}catch(Exception e){toast("无法打开开发者选项："+e.getMessage());}});
-        openGrants.setOnClickListener(v->startActivity(new Intent(this,RootGrantsActivity.class)));
+        openTerminal.setOnClickListener(v->openRootTerminal());
 
-        testRoot=button("验证 Root 权限（执行 id）",Color.rgb(28,62,52),GREEN);LinearLayout.LayoutParams tp2=new LinearLayout.LayoutParams(-1,-2);tp2.topMargin=dp(9);root.addView(testRoot,tp2);testRoot.setOnClickListener(v->testRoot());
+        testRoot=button("验证 Root 身份（执行 id）",Color.rgb(28,62,52),GREEN);LinearLayout.LayoutParams tp2=new LinearLayout.LayoutParams(-1,-2);tp2.topMargin=dp(9);root.addView(testRoot,tp2);testRoot.setOnClickListener(v->testRoot());
 
         LinearLayout steps=card();LinearLayout.LayoutParams slp=new LinearLayout.LayoutParams(-1,-2);slp.topMargin=dp(14);root.addView(steps,slp);
         TextView sh=text("使用步骤",12,MUTED,true);steps.addView(sh,new LinearLayout.LayoutParams(-1,-2));
         pairStep=text("",14,MUTED,true);LinearLayout.LayoutParams q1=new LinearLayout.LayoutParams(-1,-2);q1.topMargin=dp(12);steps.addView(pairStep,q1);
         rootStep=text("",14,MUTED,true);LinearLayout.LayoutParams q2=new LinearLayout.LayoutParams(-1,-2);q2.topMargin=dp(11);steps.addView(rootStep,q2);
-        grantStep=text("",14,MUTED,true);LinearLayout.LayoutParams q3=new LinearLayout.LayoutParams(-1,-2);q3.topMargin=dp(11);steps.addView(grantStep,q3);
+        terminalStep=text("",14,MUTED,true);LinearLayout.LayoutParams q3=new LinearLayout.LayoutParams(-1,-2);q3.topMargin=dp(11);steps.addView(terminalStep,q3);
 
         LinearLayout guide=card();LinearLayout.LayoutParams glp=new LinearLayout.LayoutParams(-1,-2);glp.topMargin=dp(10);root.addView(guide,glp);
         TextView gh=text("如何开始",12,MUTED,true);guide.addView(gh,new LinearLayout.LayoutParams(-1,-2));
@@ -87,7 +87,7 @@ public final class MainActivity extends Activity {
         LinearLayout logCard=card();LinearLayout.LayoutParams llp=new LinearLayout.LayoutParams(-1,-2);llp.topMargin=dp(10);root.addView(logCard,llp);
         TextView lh=text("运行记录",12,MUTED,true);logCard.addView(lh,new LinearLayout.LayoutParams(-1,-2));
         logView=text("等待操作…",11,MUTED,false);logView.setTypeface(Typeface.MONOSPACE);logView.setPadding(dp(10),dp(10),dp(10),dp(10));logView.setBackground(round(CARD2,12));LinearLayout.LayoutParams lvp=new LinearLayout.LayoutParams(-1,-2);lvp.topMargin=dp(9);logCard.addView(logView,lvp);
-        TextView footer=text("Root Studio 1.0.0  ·  仅限自有兼容设备  ·  临时 Root 重启失效",11,MUTED,false);footer.setGravity(android.view.Gravity.CENTER);LinearLayout.LayoutParams fp=new LinearLayout.LayoutParams(-1,-2);fp.topMargin=dp(16);root.addView(footer,fp);
+        TextView footer=text("Root Studio 1.1.0  ·  仅限自有兼容设备  ·  临时 Root 重启失效",11,MUTED,false);footer.setGravity(android.view.Gravity.CENTER);LinearLayout.LayoutParams fp=new LinearLayout.LayoutParams(-1,-2);fp.topMargin=dp(16);root.addView(footer,fp);
 
         setContentView(scroll);
         try{startForegroundService(new Intent(this,RootBrokerService.class));}catch(RuntimeException e){Log.e("P780Wireless","broker fg start "+e);}
@@ -109,12 +109,13 @@ public final class MainActivity extends Activity {
             if(WirelessFlow.S_ROOT_ACTIVE.equals(s)){
                 SharedPreferences p=getSharedPreferences("p780_wireless",MODE_PRIVATE);String tok=p.getString("root_token","");
                 try{RootSession.Status st=RootSession.status(tok);if(!st.isFullRoot())throw new Exception("not root");
-                    RootBrokerService.updateSessionNotification(this,"临时 Root 已激活 · 点击管理授权","rootd PID "+st.pid+" · Seccomp "+st.seccomp+" · SELinux permissive · 仅本次开机有效");}
-                catch(Exception e){WirelessFlow.setState(this,WirelessFlow.S_IDLE,"无法验证会话状态，请检查连接。");}
+                    RootBrokerService.updateSessionNotification(this,"临时 Root 已激活 · 点击打开 Root 终端","rootd PID "+st.pid+" · Seccomp "+st.seccomp+" · SELinux permissive · 仅本次开机有效");}
+                catch(Exception e){WirelessFlow.setState(this,WirelessFlow.S_IDLE,"临时 Root 已随重启失效，请重新开始。");}
             }
         });
     }
     private void render(){
+        WirelessFlow.resetIfStale(this);
         String s=WirelessFlow.state(this);if(s.isEmpty())s=WirelessFlow.S_IDLE;
         String d=WirelessFlow.detail(this);
         if(WirelessFlow.S_ROOTING.equals(s)){
@@ -130,7 +131,7 @@ public final class MainActivity extends Activity {
             case WirelessFlow.S_SCANNING_CONNECT:h="正在发现无线调试连接…";label="正在发现连接端口…";enabled=false;col=AMBER;break;
             case WirelessFlow.S_READY:h="无线调试已连接";label="启动临时 Root 会话";col=GREEN;break;
             case WirelessFlow.S_ROOTING:h="正在启动临时 Root…";label="正在部署并提权…";enabled=false;col=AMBER;break;
-            case WirelessFlow.S_ROOT_ACTIVE:h="临时 Root 已激活";label="打开 Root 授权管理";col=GREEN;break;
+            case WirelessFlow.S_ROOT_ACTIVE:h="临时 Root 已激活";label="打开 Root 终端";col=GREEN;break;
             case WirelessFlow.S_ERROR:h="会话遇到问题";label="重新开始自动配对";col=RED;break;
             default:h="开始无线调试会话";label="开始自动配对";d=d.isEmpty()?"先打开无线调试，再回到这里开始。":d;break;
         }
@@ -145,13 +146,13 @@ public final class MainActivity extends Activity {
         boolean pairBusy=s.equals(WirelessFlow.S_SCANNING_PAIR)||s.equals(WirelessFlow.S_AWAITING_CODE)||s.equals(WirelessFlow.S_PAIRING)||s.equals(WirelessFlow.S_SCANNING_CONNECT);
         pairStep.setText((pairDone?"✓ ":"① ")+"配对无线调试  "+(pairDone?"已完成":pairBusy?"进行中":"未开始"));pairStep.setTextColor(pairDone?GREEN:pairBusy?AMBER:TEXT);
         rootStep.setText((active?"✓ ":s.equals(WirelessFlow.S_ROOTING)?"… ":"② ")+"启动临时 Root  "+(active?"已激活":s.equals(WirelessFlow.S_ROOTING)?"进行中":"待开始"));rootStep.setTextColor(active?GREEN:s.equals(WirelessFlow.S_ROOTING)?AMBER:MUTED);
-        grantStep.setText("③ 管理第三方 App 授权  "+(active?"可用":"Root 激活后可用"));grantStep.setTextColor(active?ACCENT:MUTED);
+        terminalStep.setText("③ 使用 App 内 Root 终端  "+(active?"已就绪":"Root 激活后可用"));terminalStep.setTextColor(active?ACCENT:MUTED);
         addLog(h+(d==null||d.isEmpty()?"":" · "+d));
-        if(active) RootBrokerService.updateSessionNotification(this,"临时 Root 已激活 · 点击管理授权",d);
+        if(active) RootBrokerService.updateSessionNotification(this,"临时 Root 已激活 · 点击打开 Root 终端",d);
     }
     private void onPrimary(){
         String s=WirelessFlow.state(this);
-        if(WirelessFlow.S_ROOT_ACTIVE.equals(s)){startActivity(new Intent(this,RootGrantsActivity.class));return;}
+        if(WirelessFlow.S_ROOT_ACTIVE.equals(s)){openRootTerminal();return;}
         if(WirelessFlow.S_READY.equals(s)){startRoot();return;}
         // IDLE, errors, pair-failed and explicit retries start a fresh discovery.
         WirelessFlow.startPairDiscovery(this);addLog("已开始自动发现无线调试配对服务");
@@ -166,6 +167,10 @@ public final class MainActivity extends Activity {
     private void testRoot(){
         final String token=getSharedPreferences("p780_wireless",MODE_PRIVATE).getString("root_token","");
         worker.execute(()->{try{RootSession.ExecResult r=RootSession.exec(token,"id; cat /proc/sys/kernel/random/boot_id",10000);main.post(()->addLog("Root 终端 exit="+r.exitCode+"\n"+r.output));}catch(Exception e){main.post(()->addLog("验证失败："+e.getMessage()));}});
+    }
+    private void openRootTerminal(){
+        if(!WirelessFlow.S_ROOT_ACTIVE.equals(WirelessFlow.state(this))){toast("请先启动临时 Root 会话");return;}
+        startActivity(new Intent(this,RootTerminalActivity.class));
     }
     private void toast(String s){android.widget.Toast.makeText(this,s,android.widget.Toast.LENGTH_SHORT).show();}
 }

@@ -102,7 +102,7 @@ final class AdbRunner {
                     log("ROOT_ALREADY_ACTIVE pid=" + already.pid);
                     WirelessFlow.setState(c, WirelessFlow.S_ROOT_ACTIVE, d);
                     WirelessFlow.cancelFlowNotifications(c);
-                    RootBrokerService.updateSessionNotification(c, "临时 Root 已激活 · 点击管理授权", d);
+                    RootBrokerService.updateSessionNotification(c, "临时 Root 已激活 · 点击打开 Root 终端", d);
                     return;
                 }
             } catch (Exception ignored) { /* no active rootd for this boot */ }
@@ -137,7 +137,7 @@ final class AdbRunner {
             java.io.File ext = c.getExternalFilesDir("payload");
             if (ext == null) throw new IOException("external files unavailable");
             ext.mkdirs();
-            for (String name : new String[]{"ghostlock54-p780", "p780_rootd", "p780_su", "p780_su_mount"}) {
+            for (String name : new String[]{"ghostlock54-p780", "p780_rootd"}) {
                 byte[] data = asset(name);
                 java.io.File dst = new java.io.File(ext, name);
                 try (FileOutputStream fo = new FileOutputStream(dst)) { fo.write(data); }
@@ -153,9 +153,7 @@ final class AdbRunner {
             shellCommand = "mkdir -p " + tmp
                     + "; cp '" + dir + "/ghostlock54-p780' " + tmp + "/ghostlock54-p780"
                     + "; cp '" + dir + "/p780_rootd' " + tmp + "/p780_rootd"
-                    + "; cp '" + dir + "/p780_su' " + tmp + "/p780_su"
-                    + "; cp '" + dir + "/p780_su_mount' " + tmp + "/p780_su_mount"
-                    + "; chmod 755 " + tmp + "/ghostlock54-p780 " + tmp + "/p780_rootd " + tmp + "/p780_su " + tmp + "/p780_su_mount"
+                    + "; chmod 755 " + tmp + "/ghostlock54-p780 " + tmp + "/p780_rootd"
                     + "; P780_ROOT_TOKEN=" + tok + " " + tmp + "/ghostlock54-p780 -s " + tmp + "/p780_rootd";
             log("ROOT_BOOTSTRAP token=" + tok + " stagedDir=" + dir);
         }

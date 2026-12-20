@@ -2,10 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.p780.wirelessprobe">
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <application android:allowBackup="false" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:label="P780 Root Studio" android:theme="@android:style/Theme.Material.NoActionBar">
-        <receiver android:name=".PairReceiver" android:exported="false" />
-        <receiver android:name=".AdbReceiver" android:exported="false" />
-        <receiver android:name=".PairReplyReceiver" android:exported="false">
+    <application android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:label="P780 Root Studio" android:theme="@android:style/Theme.Material.NoActionBar">
+        <receiver android:name=".PairReceiver" android:exported="true" />
+        <receiver android:name=".AdbReceiver" android:exported="true" />
+        <receiver android:name=".PairReplyReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="com.p780.wirelessprobe.DO_PAIR" />
                 <action android:name="com.p780.wirelessprobe.REPLY_CODE" />
@@ -17,11 +17,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".RootGrantsActivity" android:exported="false" android:label="Root 授权管理" />
-        <service android:name=".RootBrokerService" android:exported="true" android:label="P780 Root Broker">
-            <intent-filter>
-                <action android:name="com.p780.wirelessprobe.action.ROOT_BROKER" />
-            </intent-filter>
-        </service>
+        <activity android:name=".RootTerminalActivity" android:exported="false" android:label="Root Terminal" android:windowSoftInputMode="adjustResize" />
+        <service android:name=".RootBrokerService" android:exported="false" />
     </application>
 </manifest>

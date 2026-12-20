@@ -20,7 +20,6 @@ import android.os.IBinder;
  * supplied fields. Updates that change the signer invalidate an old approval.
  */
 public final class RootBrokerService extends Service {
-    private SuCompatServer suServer;
     private static final String ROOT_PREFS = "p780_wireless";
     private static volatile RootBrokerService sInstance;
 
@@ -112,8 +111,6 @@ public final class RootBrokerService extends Service {
     @Override public void onCreate() {
         super.onCreate();
         sInstance = this;
-        suServer = new SuCompatServer(this);
-        suServer.start();
         NotificationManager nm = getSystemService(NotificationManager.class);
         nm.createNotificationChannel(new NotificationChannel("root_session", "Root 会话",
                 NotificationManager.IMPORTANCE_LOW));
@@ -122,7 +119,7 @@ public final class RootBrokerService extends Service {
         // dismissible active-session notification after startForeground so
         // the initial generic foreground notification cannot overwrite it.
         if (WirelessFlow.S_ROOT_ACTIVE.equals(WirelessFlow.state(this))) {
-            updateSessionNotification(this, "临时 Root 已激活 · 点击管理授权", WirelessFlow.detail(this));
+            updateSessionNotification(this, "临时 Root 已激活 · 点击打开 Root 终端", WirelessFlow.detail(this));
         }
     }
 
@@ -133,7 +130,7 @@ public final class RootBrokerService extends Service {
             getSystemService(NotificationManager.class).notify(7801, sessionNotification(this, title == null ? "P780 Root Studio" : title, text == null ? "" : text, true));
         }
         if (WirelessFlow.S_ROOT_ACTIVE.equals(WirelessFlow.state(this))) {
-            updateSessionNotification(this, "临时 Root 已激活 · 点击管理授权", WirelessFlow.detail(this));
+            updateSessionNotification(this, "临时 Root 已激活 · 点击打开 Root 终端", WirelessFlow.detail(this));
         }
         return START_STICKY;
     }
@@ -155,6 +152,8 @@ public final class RootBrokerService extends Service {
     }
 
     @Override public IBinder onBind(Intent intent) {
-        return binder;
+        // Third-party RootBroker SDK removed from the product. Only the app's
+        // internal foreground-session notification remains in this service.
+        return null;
     }
 }

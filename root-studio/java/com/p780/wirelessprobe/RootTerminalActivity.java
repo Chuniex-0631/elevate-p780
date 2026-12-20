@@ -1,0 +1,140 @@
+package com.p780.wirelessprobe;
+
+import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.net.LocalSocket;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.InputType;
+import android.view.Gravity;
+import android.view.View;
+import android.view.inputmethod.EditorInfo;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.HorizontalScrollView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/** In-app interactive root terminal. Uses the authenticated rootd SHELL directly. */
+public final class RootTerminalActivity extends Activity {
+    private static final int BG=Color.rgb(6,12,18), PANEL=Color.rgb(13,24,34),
+            LINE=Color.rgb(32,51,65), TEXT=Color.rgb(210,236,246), GREEN=Color.rgb(74,222,128),
+            CYAN=Color.rgb(76,201,240), MUTED=Color.rgb(129,153,170), GOLD=Color.rgb(255,203,88);
+    private final Handler main=new Handler(Looper.getMainLooper());
+    private final ExecutorService io=Executors.newSingleThreadExecutor();
+    private final StringBuilder transcript=new StringBuilder();
+    private TextView status, output;
+    private EditText input;
+    private ScrollView scroll;
+    private LocalSocket shell;
+    private OutputStream shellOut;
+    private volatile boolean open=false;
+
+    private int dp(int v){return Math.round(v*getResources().getDisplayMetrics().density);}
+    private GradientDrawable bg(int c,int r){GradientDrawable g=new GradientDrawable();g.setColor(c);g.setCornerRadius(dp(r));return g;}
+
+    private Button btn(String label,int color,int textColor){
+        Button b=new Button(this);b.setText(label);b.setTextColor(textColor);b.setTextSize(13);b.setAllCaps(false);
+        b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(color));b.setMinHeight(dp(44));b.setPadding(dp(10),0,dp(10),0);return b;
+    }
+
+    @Override protected void onCreate(Bundle b){
+        super.onCreate(b);
+        getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);
+        LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(BG);
+        root.setPadding(dp(14),dp(14),dp(14),dp(12));
+
+        LinearLayout head=new LinearLayout(this);head.setOrientation(LinearLayout.HORIZONTAL);head.setGravity(Gravity.CENTER_VERTICAL);
+        TextView title=new TextView(this);title.setText("ROOT TERMINAL");title.setTextColor(CYAN);title.setTextSize(18);title.setTypeface(Typeface.MONOSPACE,Typeface.BOLD);title.setLetterSpacing(.12f);
+        head.addView(title,new LinearLayout.LayoutParams(0,-2,1));
+        Button close=btn("关闭",LINE,TEXT);head.addView(close,new LinearLayout.LayoutParams(dp(72),dp(42)));
+        root.addView(head);
+        status=new TextView(this);status.setText("● 正在连接 root shell…");status.setTextColor(GOLD);status.setTextSize(12);status.setTypeface(Typeface.MONOSPACE);
+        LinearLayout.LayoutParams slp=new LinearLayout.LayoutParams(-1,-2);slp.topMargin=dp(3);slp.bottomMargin=dp(8);root.addView(status,slp);
+
+        HorizontalScrollView chips=new HorizontalScrollView(this);chips.setHorizontalScrollBarEnabled(false);
+        LinearLayout chipRow=new LinearLayout(this);chipRow.setOrientation(LinearLayout.HORIZONTAL);chips.addView(chipRow);
+        String[][] quick={{"身份","id"},{"权限","getenforce"},{"内核","uname -a"},{"启动 ID","cat /proc/sys/kernel/random/boot_id"},{"进程","ps -A | head -n 12"},{"存储","df -h /data"},{"临时目录","ls -la /data/local/tmp"}};
+        for(String[] q:quick){
+            Button qb=btn(q[0],Color.rgb(22,45,58),CYAN);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,dp(38));lp.rightMargin=dp(7);chipRow.addView(qb,lp);
+            qb.setOnClickListener(v->submit(q[1],true));
+        }
+        root.addView(chips,new LinearLayout.LayoutParams(-1,dp(44)));
+
+        LinearLayout tools=new LinearLayout(this);tools.setOrientation(LinearLayout.HORIZONTAL);LinearLayout.LayoutParams tlp=new LinearLayout.LayoutParams(-1,dp(42));tlp.topMargin=dp(7);root.addView(tools,tlp);
+        Button clear=btn("清屏",LINE,TEXT),copy=btn("复制输出",LINE,TEXT),reconnect=btn("重连",LINE,TEXT),close2=btn("退出会话",Color.rgb(54,31,36),Color.rgb(255,170,180));
+        for(Button x:new Button[]{clear,copy,reconnect,close2}){LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-1,1f);lp.rightMargin=dp(5);tools.addView(x,lp);}
+        clear.setOnClickListener(v->{transcript.setLength(0);setOutput(header());});
+        copy.setOnClickListener(v->{ClipboardManager cm=(ClipboardManager)getSystemService(Context.CLIPBOARD_SERVICE);cm.setPrimaryClip(ClipData.newPlainText("P780 Root Terminal",transcript.toString()));status.setText("● 输出已复制到剪贴板");});
+        reconnect.setOnClickListener(v->{closeShell();connect();});
+        close2.setOnClickListener(v->{send("exit");});
+        close.setOnClickListener(v->finish());
+
+        scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setBackground(bg(PANEL,14));scroll.setPadding(dp(2),dp(2),dp(2),dp(2));
+        output=new TextView(this);output.setText(header());output.setTextColor(TEXT);output.setTextSize(13);output.setTypeface(Typeface.MONOSPACE);output.setTextIsSelectable(true);
+        output.setPadding(dp(12),dp(12),dp(12),dp(12));output.setLineSpacing(0,1.12f);scroll.addView(output,new ScrollView.LayoutParams(-1,-2));
+        LinearLayout.LayoutParams olp=new LinearLayout.LayoutParams(-1,0,1f);olp.topMargin=dp(8);root.addView(scroll,olp);
+
+        LinearLayout entry=new LinearLayout(this);entry.setOrientation(LinearLayout.HORIZONTAL);entry.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams elp=new LinearLayout.LayoutParams(-1,dp(56));elp.topMargin=dp(8);root.addView(entry,elp);
+        TextView prompt=new TextView(this);prompt.setText("root@p780 #");prompt.setTextColor(GREEN);prompt.setTextSize(12);prompt.setTypeface(Typeface.MONOSPACE);prompt.setPadding(dp(4),0,dp(6),0);entry.addView(prompt);
+        input=new EditText(this);input.setHint("输入 root 命令…");input.setHintTextColor(MUTED);input.setTextColor(TEXT);input.setTextSize(14);input.setSingleLine(true);input.setTypeface(Typeface.MONOSPACE);
+        input.setBackground(bg(Color.rgb(9,20,29),10));input.setPadding(dp(12),0,dp(12),0);input.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);input.setImeOptions(EditorInfo.IME_ACTION_SEND);
+        entry.addView(input,new LinearLayout.LayoutParams(0,-1,1f));
+        Button run=btn("运行",GREEN,Color.rgb(4,30,18));LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(dp(72),-1);rp.leftMargin=dp(7);entry.addView(run,rp);
+        run.setOnClickListener(v->submit(input.getText().toString(),true));input.setOnEditorActionListener((v,a,event)->{if(a==EditorInfo.IME_ACTION_SEND||a==EditorInfo.IME_ACTION_DONE){submit(input.getText().toString(),true);return true;}return false;});
+        root.addView(new TextView(this){{setText("rootd 令牌仅保存在本 App；此终端不向第三方 App 授权。");setTextColor(MUTED);setTextSize(11);setPadding(dp(2),dp(8),dp(2),0);}},new LinearLayout.LayoutParams(-1,-2));
+        setContentView(root);connect();
+    }
+
+    private String header(){return "P780 Root Studio · ROOT TERMINAL\n────────────────────────────\n临时 Root · 仅本次开机有效\n输入命令后按回车或“运行”。\n\n";}
+    private void setOutput(String s){output.setText(s);scroll.post(()->scroll.fullScroll(View.FOCUS_DOWN));}
+    private void append(String s){if(s==null||s.isEmpty())return;transcript.append(s);if(transcript.length()>180000)transcript.delete(0,transcript.length()-150000);main.post(()->{setOutput(transcript.toString());});}
+    private void setStatus(String s,int c){main.post(()->{status.setText(s);status.setTextColor(c);});}
+    private void toast(String s){main.post(()->status.setText("● "+s));}
+
+    private void connect(){
+        final String token=getSharedPreferences("p780_wireless",MODE_PRIVATE).getString("root_token","");
+        setStatus("● 正在连接 root shell…",GOLD);
+        io.execute(()->{
+            try{
+                RootSession.Status st=RootSession.status(token);if(!st.isFullRoot())throw new Exception("临时 Root 未激活或已随重启失效");
+                LocalSocket s=RootSession.openShell(token);InputStream in=s.getInputStream();OutputStream out=s.getOutputStream();
+                synchronized(this){shell=s;shellOut=out;open=true;}
+                main.post(()->{transcript.setLength(0);transcript.append(header()).append("uid=0(root)  ·  rootd PID ").append(st.pid).append("\n已连接安全 root shell。\n\n");setOutput(transcript.toString());input.requestFocus();});
+                setStatus("● 已连接 · uid=0(root) · "+st.context+" · PID "+st.pid,GREEN);
+                new Thread(()->{
+                    try{
+                        byte[] buf=new byte[4096];int n;
+                        while((n=in.read(buf))>0)append(new String(buf,0,n,StandardCharsets.UTF_8));
+                        if(open){open=false;setStatus("● root shell 已结束 · 点“重连”开始新会话",MUTED);append("\n[shell 已结束]\n");}
+                    }catch(Throwable e){open=false;setStatus("● root shell 读取结束 · "+e.getMessage(),MUTED);}
+                },"P780TerminalReader").start();
+            }catch(Throwable e){open=false;setStatus("● 无法连接 root 终端 · "+e.getMessage(),Color.rgb(248,113,113));}
+        });
+    }
+
+    private void submit(String raw,boolean echo){
+        if(!open||shellOut==null){toast("root shell 未连接，请先重连");return;}
+        final String cmd=raw==null?"":raw.replace("\r","").replace("\n"," ").trim();if(cmd.isEmpty())return;
+        if(echo)append("root@p780 # "+cmd+"\n");
+        input.setText("");
+        io.execute(()->{try{synchronized(this){if(shellOut==null)return;shellOut.write((cmd+"\n").getBytes(StandardCharsets.UTF_8));shellOut.flush();}}catch(Throwable e){open=false;toast("发送失败："+e.getMessage());}});
+    }
+    private void send(String cmd){submit(cmd,true);}
+    private void closeShell(){open=false;synchronized(this){try{if(shell!=null)shell.close();}catch(Throwable ignored){}shell=null;shellOut=null;}}
+    @Override protected void onDestroy(){open=false;closeShell();io.shutdownNow();super.onDestroy();}
+}

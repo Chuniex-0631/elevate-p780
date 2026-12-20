@@ -5,7 +5,7 @@
 ![P780 Root Studio](root-studio/docs/rootstudio-banner.png)
 
 **Rakuten Hand 5G（TINNO P780）的独立临时 Root 工作台。**
-不再依赖 Shizuku，也无需 KernelSU Manager——从无线调试配对到临时 Root、再到第三方 App 授权，全程在一个 App 内完成。
+不再依赖 Shizuku 或 KernelSU——从无线调试配对到临时 Root，再到 **App 内 ROOT TERMINAL**，全程在一个 App 内完成。
 
 [![Release](https://img.shields.io/badge/release-v1.0.0-4cc9f0?style=for-the-badge)](https://github.com/Chuniex-0631/elevate-p780/releases)
 [![Platform](https://img.shields.io/badge/platform-P780%20%C2%B7%20Android%2011%20%C2%B7%20arm64-4ade80?style=for-the-badge)](#兼容范围)
@@ -51,7 +51,7 @@ uid=2000(shell)  /  u:r:shell:s0
 临时 Root：uid=0、CapEff=0000003fffffffff、u:r:kernel:s0
         │
         ▼
-RootBroker（AIDL）→ 第三方 App 按 UID + 签名申请授权 → rootd 代执行
+rootd ↔ App 内 Root 终端（实时 stdin/stdout、快捷诊断命令）
 ```
 
 ### 核心特性
@@ -62,9 +62,9 @@ RootBroker（AIDL）→ 第三方 App 按 UID + 签名申请授权 → rootd 代
 | 🔔 **通知栏直接输入配对码** | 打开系统「使用配对码配对设备」后，从通知栏直接回复 6 位码；后台完成 SPAKE2 配对。 |
 | 🔎 **全自动端口发现** | 不填 IP、不填端口；配对后自动发现无线调试连接端口。 |
 | 🛡️ **每安装独立 ADB 密钥** | 设备本地生成 RSA 2048 密钥与自签 TLS 客户端证书；仓库/APK 不包含静态测试密钥。 |
-| 🧭 **单页三步流程** | 「已连接 → 启动临时 Root → 已激活 → 授权管理」；状态卡实时展示 rootd PID、Seccomp、SELinux。 |
-| 👥 **自带 Root 授权管理器** | 第三方 App 通过 AIDL 请求；按 Binder UID、包名、签名 SHA-256 人工审批，默认拒绝，可即时撤销。 |
-| 🔄 **可靠恢复与防误触** | 重启自动重置旧状态；启动期间防重复触发；超时给出错误；Root 激活后通知可关闭且可点击回到授权管理。 |
+| 🧭 **单页三步流程** | 「已连接 → 启动临时 Root → 已激活 → Root 终端」；状态卡实时展示 rootd PID、Seccomp、SELinux。 |
+| 🧪 **App 内 Root 终端** | 激活后直接打开交互式 root shell，支持实时输出、复制、清屏、重连与常用诊断命令；不向第三方 App 暴露 rootd 凭据。 |
+| 🔄 **可靠恢复与防误触** | 重启自动重置旧状态；启动期间防重复触发；超时给出错误；Root 激活后通知可关闭且可点击回到 Root 终端。 |
 | 🔬 **完整研究记录** | 保留从临时受限 UID0 到自编译内核探针、再到独立无线 ADB 的移植与实机证据。 |
 
 ## 安装与使用
@@ -75,25 +75,14 @@ RootBroker（AIDL）→ 第三方 App 按 UID + 签名申请授权 → rootd 代
 4. 在系统设置点 **「使用配对码配对设备」**，保持弹窗打开。
 5. 下拉通知栏，点 **「输入配对码」**，输入系统显示的 6 位数字。
 6. 配对成功后回到同一页面，点 **「启动临时 Root 会话」**。
-7. 激活后可点 **「验证 Root 权限（执行 id）」**，或进入 **「Root 授权管理」**。
+7. 激活后点 **「打开 Root 终端」**，或先点「验证 Root 身份」。
 8. 研究完成后重启手机即恢复 `Enforcing`，无需手工清理。
 
 > Android 系统限制：每次重启后需重新打开无线调试；旧版本未开启无线调试时无法自动配对，这是系统设计。
 
-## RootBroker：给第三方 App 的授权接口
+## 第三方授权（v1.1.0 已取消）
 
-Root Studio 自带不依赖 KernelSU 的授权层。第三方 App 绑定：
-
-```text
-action  com.p780.wirelessprobe.action.ROOT_BROKER
-service com.p780.wirelessprobe/.RootBrokerService
-AIDL    com.p780.wirelessprobe.IRootBroker
-        Bundle query(); Bundle request(); Bundle execute(String command, int timeoutMs);
-```
-
-服务在同步 AIDL 事务里读取 `Binder.getCallingUid()`，核对已审批的包名与签名。调用者不会拿到 rootd token 或 root 凭据；仅获准由 rootd 代执行命令。返回 `state`（`0` 未知、`1` 待审、`2` 已允许、`3` 已拒绝）、`ok`、`exit`、`output`。
-
-已实机验证：未授权 `PERMISSION_DENIED` → 申请进入待审批 → App 内人工允许 → rootd 返回 `uid=0 ... context=u:r:kernel:s0` → 撤销后再次拒绝。
+Root Studio 不再提供 RootBroker AIDL 授权管理器、RootGrantsActivity、标准 su/libsu 兼容或 KernelSU 产品路线。Root 仅由本 App 自带终端使用，rootd token 不离开 App 私有存储。相关旧实验仅保留在 Git 历史和研究记录中。
 
 ## 兼容范围
 
