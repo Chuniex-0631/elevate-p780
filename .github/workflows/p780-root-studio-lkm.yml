@@ -54,7 +54,8 @@ jobs:
       - name: Build standalone hello module
         run: |
           mkdir -p lkm-out
-          cp research/lkm-p780/p780hello.c research/lkm-p780/Makefile research/lkm-p780/p780-complete-Module.symvers lkm-out/Module.symvers
+          cp research/lkm-p780/p780hello.c research/lkm-p780/Makefile lkm-out/
+          cp research/lkm-p780/p780-complete-Module.symvers lkm-out/Module.symvers
           make -C linux M="$PWD/lkm-out" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CLANG_TRIPLE=aarch64-linux-gnu- CC=clang LD=ld.lld AR=llvm-ar NM=llvm-nm \
             OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip LLVM_IAS=1 \
             KCFLAGS="-ffixed-x18 -fsanitize=shadow-call-stack -flto=thin -fsplit-lto-unit -fvisibility=default -fsanitize=cfi -fno-sanitize-cfi-canonical-jump-tables -fno-sanitize-blacklist -fsanitize-cfi-cross-dso" \
