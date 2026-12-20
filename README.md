@@ -7,29 +7,29 @@
 **Rakuten Hand 5G（TINNO P780）的独立临时 Root 工作台。**
 不再依赖 Shizuku 或 KernelSU——从无线调试配对到临时 Root，再到 **App 内 ROOT TERMINAL**，全程在一个 App 内完成。
 
-[![Release](https://img.shields.io/badge/release-v1.0.0-4cc9f0?style=for-the-badge)](https://github.com/Chuniex-0631/elevate-p780/releases)
+[![Release](https://img.shields.io/badge/release-v1.1.0-4cc9f0?style=for-the-badge)](https://github.com/Chuniex-0631/elevate-p780/releases/tag/root-studio-v1.1.0)
 [![Platform](https://img.shields.io/badge/platform-P780%20%C2%B7%20Android%2011%20%C2%B7%20arm64-4ade80?style=for-the-badge)](#兼容范围)
 ![No Shizuku](https://img.shields.io/badge/No%20Shizuku-独立配对-fb923c?style=for-the-badge)
 [![License](https://img.shields.io/badge/license-MIT-94a3b8?style=for-the-badge)](LICENSE)
 
 ## 版本与下载
 
-> **当前发布版为 1.0.0。** [维护分支的安全修复](docs/root-studio/MAINTENANCE-20261220.md)尚未进入此安装包。升级到包含这些改动的版本后需要重新审批第三方授权。
+> **当前发布版为 1.1.0。** 产品重心改为 App 自己的临时 Root 与内置 Root 终端；第三方授权管理器、RootBroker 对外接口和 su 兼容层均已取消。
 
-**[⬇ 下载 P780 Root Studio 1.0.0 APK](release/root-studio/P780-RootStudio-1.0.0.apk)**
+**[⬇ 下载 P780 Root Studio 1.1.0 APK](release/root-studio/P780-RootStudio-1.1.0.apk)**
 
 ```text
-P780-RootStudio-1.0.0.apk
-2,360,057 bytes
-SHA-256  182392a4c516fbbd150137407e718385602e489caaca2a35eb813b864c589d4b
-versionName 1.0.0  ·  package com.p780.wirelessprobe  ·  arm64-v8a  ·  Android 11+
+P780-RootStudio-1.1.0.apk
+2,364,153 bytes
+SHA-256  5fb07a898cac12bf40ab2a9ad8394ae0ed614be16452e5ba3f0b9753b51e6557
+versionName 1.1.0 (versionCode 11)  ·  package com.p780.wirelessprobe  ·  arm64-v8a  ·  Android 11+
 签名  P780 Root Studio local development key（本地自签，非商店发布签名）
 ```
 
 > **仅用于机主自有、兼容的 P780。** 临时 Root 仅存在于当前开机，重启即恢复
 > `Enforcing`。不会解锁 Bootloader、不会写分区、不提供持久 Root 或 KernelSU。
 
-![Root Studio 激活状态](root-studio/docs/screenshot-active.png)
+> v1.1.0 的界面以 **ROOT TERMINAL** 为核心：终端可实时输入 root 命令，显示 `uid=0(root)`、SELinux context、rootd PID，并提供清屏、复制、重连、退出与常用诊断快捷命令。旧版授权管理截图仅作为历史资料保留。
 
 ## 为什么是 Root Studio
 
@@ -78,7 +78,7 @@ rootd ↔ App 内 Root 终端（实时 stdin/stdout、快捷诊断命令）
 7. 激活后点 **「打开 Root 终端」**，或先点「验证 Root 身份」。
 8. 研究完成后重启手机即恢复 `Enforcing`，无需手工清理。
 
-> Android 系统限制：每次重启后需重新打开无线调试；旧版本未开启无线调试时无法自动配对，这是系统设计。
+> Android 系统限制：每次重启后需重新打开无线调试；这是系统设计。
 
 ## 第三方授权（v1.1.0 已取消）
 
@@ -111,7 +111,7 @@ Root Studio 不再提供 RootBroker AIDL 授权管理器、RootGrantsActivity、
 
 ## 历史资料
 
-[研究与证据归档](archive/README.md)收录旧版 Elevate、设备研究和历史计划。根目录 VERSION 的 1.1.0 是旧仓库版本。
+[研究与证据归档](archive/README.md)收录旧版 Elevate、设备研究、KernelSU/su 实验记录和历史计划。根目录 `VERSION` 是旧仓库自身的版本标记，与 Root Studio 1.1.0 的应用版本无关。
 
 ## 许可证
 

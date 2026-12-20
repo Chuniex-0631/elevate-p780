@@ -1,9 +1,14 @@
 # Changelog
 
-## 未发布
+## 1.1.0 — 2026-12-20
 
-- 授权改用新的记录空间，升级后须重新审批。限制内部组件访问，停止保存配对码，修复服务引用清理。
-- 设备验证与超时处理仍有待办，见[维护报告](../docs/root-studio/MAINTENANCE-20261220.md)。
+- Product direction changed to an in-app root workbench instead of a third-party root manager.
+- Added `RootTerminalActivity`: authenticated, full-duplex interactive root shell with live output.
+- Added command input, run-on-IME, clear, copy output, reconnect, exit and root diagnostic quick buttons.
+- Home primary action now opens Root Terminal; notification text updated.
+- Removed RootGrantsActivity, SuCompatServer, su assets and automatic `/system/xbin/su` deployment.
+- RootBrokerService is internal-only foreground notification support (`onBind()` returns null, manifest exported=false, no intent filter).
+- Version 1.1.0 (versionCode 11); rebuilt signed APK.
 
 ## 1.0.0 — 2026-12-20
 

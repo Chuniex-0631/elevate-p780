@@ -1,4 +1,4 @@
-﻿# Root Studio 1.1.0 — In-App Root Terminal
+# Root Studio 1.1.0 — In-App Root Terminal
 
 Root Studio pivots from managing third-party root apps to using its own temporary root safely inside the app.
 
@@ -11,4 +11,4 @@ Root Studio pivots from managing third-party root apps to using its own temporar
 
 APK: `P780-RootStudio-1.1.0.apk` (2,364,153 bytes)  
 SHA-256: `5fb07a898cac12bf40ab2a9ad8394ae0ed614be16452e5ba3f0b9753b51e6557`  
-Status: source/test build prepared; GitHub Release not yet created.
+Status: published GitHub Release.
