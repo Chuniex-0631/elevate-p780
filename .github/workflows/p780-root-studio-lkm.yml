@@ -70,6 +70,26 @@ jobs:
             llvm-nm lkm-out/p780hello.ko | head -n 40
             llvm-objdump -h lkm-out/p780hello.ko | head -n 50
           fi
+          # vanilla modpost cannot parse ThinLTO bitcode. Compile the generated
+          # module metadata object with the SAME CFI/SCS flags so LTO sees the
+          # __this_module.init reference and emits init_module.cfi_jt.
+          mkdir -p lkm-meta
+          cp research/lkm-p780/p780mod.c lkm-meta/p780mod.c
+          printf 'obj-m := p780mod.o\n' > lkm-meta/Makefile
+          make -C linux M="$PWD/lkm-meta" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CLANG_TRIPLE=aarch64-linux-gnu- CC=clang LD=ld.lld AR=llvm-ar NM=llvm-nm \
+            OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip LLVM_IAS=1 \
+            KCFLAGS="-ffixed-x18 -fsanitize=shadow-call-stack -flto=thin -fsplit-lto-unit -fvisibility=default -fsanitize=cfi -fno-sanitize-cfi-canonical-jump-tables -fno-sanitize-blacklist -fsanitize-cfi-cross-dso" \
+            modules > research/lkm-p780/meta-build.log 2>&1 || true
+          if test -f lkm-meta/p780mod.o; then
+            ld.lld -r -o lkm-out/p780hello-cfi.ko lkm-out/p780hello.o lkm-meta/p780mod.o \
+              > research/lkm-p780/final-link.log 2>&1 || true
+          fi
+          if test -f lkm-out/p780hello-cfi.ko; then
+            echo "=== final CFI/SCS ThinLTO module ==="
+            file lkm-out/p780hello-cfi.ko
+            llvm-nm lkm-out/p780hello-cfi.ko | grep -E 'cfi|init_module|cleanup_module|__this_module' || true
+            llvm-objdump -h lkm-out/p780hello-cfi.ko | grep -E 'cfi|plt|this_module|versions|init.text' || true
+          fi
 
       - name: Upload LKM build diagnostics
         if: always()
@@ -82,6 +102,10 @@ jobs:
             lkm-out/*.mod.c
             lkm-out/*.o
             lkm-out/.*.cmd
+            lkm-meta/*.o
+            lkm-meta/*.mod.o
+            lkm-meta/*.c
+            lkm-meta/.*.cmd
             linux/.config
             linux/include/generated/autoconf.h
           if-no-files-found: warn
